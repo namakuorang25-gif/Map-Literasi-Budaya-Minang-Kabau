@@ -83,11 +83,15 @@
 		try {
 			await requestJson('/api/peta/pins/auth', {
 				method: 'POST',
-				body: { password: passwordInput }
+				body: {
+					password: data.pinEditorPasswordRequired ? passwordInput : ''
+				}
 			});
-			adminToken = passwordInput;
+			adminToken = data.pinEditorPasswordRequired ? passwordInput : 'local-development';
 			passwordInput = '';
-			pinMessage = 'Editor aktif. Pin buatan Anda dapat digeser langsung di peta.';
+			pinMessage = data.pinEditorPasswordRequired
+				? 'Editor aktif. Pin buatan Anda dapat digeser langsung di peta.'
+				: 'Editor lokal aktif. Akses ini hanya diizinkan dari komputer lokal.';
 		} catch (error) {
 			pinError = error instanceof Error ? error.message : 'Tidak dapat masuk editor.';
 		} finally {
@@ -341,25 +345,35 @@
 
 					{#if !adminToken}
 						<form class="space-y-3" onsubmit={loginToEditor}>
-							<p class="text-sm leading-5 text-stone-600">
-								Masuk dengan kata sandi admin untuk menambah, menggeser, atau menghapus pin.
-							</p>
-							<label class="block text-sm font-medium text-stone-700">
-								Kata sandi admin
-								<input
-									bind:value={passwordInput}
-									type="password"
-									autocomplete="current-password"
-									required
-									class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
-								/>
-							</label>
+							{#if data.pinEditorPasswordRequired}
+								<p class="text-sm leading-5 text-stone-600">
+									Masuk dengan kata sandi admin untuk menambah, menggeser, atau menghapus pin.
+								</p>
+								<label class="block text-sm font-medium text-stone-700">
+									Kata sandi admin
+									<input
+										bind:value={passwordInput}
+										type="password"
+										autocomplete="current-password"
+										required
+										class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+									/>
+								</label>
+							{:else}
+								<p class="text-sm leading-5 text-stone-600">
+									Editor lokal hanya dapat digunakan dari komputer ini.
+								</p>
+							{/if}
 							<button
 								type="submit"
 								disabled={busy}
 								class="w-full rounded-lg bg-[#360703] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4b0d06] disabled:cursor-not-allowed disabled:opacity-60"
 							>
-								{busy ? 'Memeriksa…' : 'Masuk editor'}
+								{busy
+									? 'Memeriksa…'
+									: data.pinEditorPasswordRequired
+										? 'Masuk editor'
+										: 'Aktifkan editor'}
 							</button>
 						</form>
 					{:else}
@@ -538,16 +552,6 @@
 						<p class="mt-3 text-sm text-red-800" role="alert">{pinError}</p>
 					{/if}
 				</section>
-			{:else}
-				<button
-					type="button"
-					class="rounded-lg bg-white/95 px-4 py-2.5 text-sm font-semibold text-[#360703] shadow-md ring-1 ring-stone-200 backdrop-blur hover:bg-white"
-					title="Buka Kelola pin (Ctrl + tanda kutip)"
-					aria-keyshortcuts="Control+Quote"
-					onclick={toggleEditorPanel}
-				>
-					Kelola pin
-				</button>
 			{/if}
 		</div>
 	</section>

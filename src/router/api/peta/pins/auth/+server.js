@@ -1,12 +1,8 @@
 import { AppError, errorResponse } from '../../../../../API/errors.js';
-import { verifyPinEditorPassword } from '../../../../../API/middleware/pinEditor.js';
+import { authorizePinEditor } from '../../../../../API/middleware/pinEditor.js';
 
-export async function POST({ request, url }) {
+export async function POST({ request, url, getClientAddress }) {
 	try {
-		if (request.headers.get('origin') !== url.origin) {
-			throw new AppError('Permintaan editor tidak diizinkan.', 403, 'FORBIDDEN');
-		}
-
 		let body;
 		try {
 			body = await request.json();
@@ -17,7 +13,7 @@ export async function POST({ request, url }) {
 			throw error;
 		}
 
-		verifyPinEditorPassword(body?.password);
+		authorizePinEditor(request, url, body?.password, getClientAddress());
 		return Response.json({ authorized: true });
 	} catch (error) {
 		return errorResponse(error);

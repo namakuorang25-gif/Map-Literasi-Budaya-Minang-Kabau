@@ -22,9 +22,9 @@ export async function GET() {
 	}
 }
 
-export async function POST({ request, url }) {
+export async function POST({ request, url, getClientAddress }) {
 	try {
-		requirePinEditor(request, url);
+		requirePinEditor(request, url, getClientAddress());
 		const pin = await mapPinService.create(await readJson(request));
 		return Response.json({ pin }, { status: 201 });
 	} catch (error) {
