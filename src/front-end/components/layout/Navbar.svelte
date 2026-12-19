@@ -8,20 +8,18 @@
 	];
 </script>
 
-<nav class="border-b border-stone-200 bg-white">
+<nav class="border-b border-amber-200/70 bg-white/85 backdrop-blur-md">
 	<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-		<a href="/peta" class="font-bold text-amber-800">Literasi Minang</a>
+		<a href="/peta" class="flex items-center gap-2 font-bold text-amber-900">
+			<img
+				src="/rumah-gadang.jpeg"
+				alt="Logo Rumah Gadang"
+				class="h-7 w-7 object-contain"
+			/>
+			<span>Literasi Minang</span>
+		</a>
 		<div class="flex gap-4">
-			{#each links as link (link.href)}
-				<a
-					href={link.href}
-					class={page.url.pathname.startsWith(link.href)
-						? 'font-semibold text-amber-700'
-						: 'text-stone-600 hover:text-stone-900'}
-				>
-					{link.label}
-				</a>
-			{/each}
+			<!-- ...kode link Peta, Rute, Kuis... -->
 		</div>
 	</div>
 </nav>

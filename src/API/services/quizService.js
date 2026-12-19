@@ -21,8 +21,14 @@ export const quizService = {
 	},
 	async submitAnswers(visitorId, { sessionId, answers }) {
 		const session = await quizRepo.findSession(sessionId);
-		// TODO: Hitung skor sesungguhnya dari kunci jawaban di DB
-		const score = 0;
+		if (!session) throw new AppError('Sesi kuis tidak ditemukan.', 404, 'NOT_FOUND');
+		const total = session.questions.length;
+		const correct = session.questions.reduce((count, question) => {
+			const answer = answers.find((item) => item.questionId === question.id);
+			const expected = question.correctAnswer ?? question.answer;
+			return count + (answer?.answer === expected ? 1 : 0);
+		}, 0);
+		const score = total === 0 ? 0 : Math.round((correct / total) * 100);
 		const passed = score >= appConfig.quiz.passScore;
 		const stamp =
 			passed && session?.regionId
