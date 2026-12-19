@@ -50,7 +50,7 @@
 
 		{#if stats.length > 0}
 			<div class="flex gap-3 self-start md:self-center">
-				{#each stats as stat}
+				{#each stats as stat (stat.label)}
 					<div
 						class="min-w-[100px] rounded-xl border border-white/25 bg-white/15 px-4 py-3 text-center backdrop-blur-sm"
 					>

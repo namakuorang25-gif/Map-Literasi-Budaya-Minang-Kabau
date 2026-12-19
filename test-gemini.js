@@ -1,5 +1,5 @@
 
-import { aiClient } from './src/ai/client.js';
+import { aiClient } from './src/AI/client.js';
 
 async function main() {
     console.log('Menguji koneksi Gemini...');

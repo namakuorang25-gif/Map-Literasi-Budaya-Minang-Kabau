@@ -20,8 +20,8 @@ function readFloat(name, fallback) {
 
 export const env = {
 	DATABASE_URL: process.env.DATABASE_URL ?? '',
-	AI_PROVIDER: process.env.AI_PROVIDER ?? 'openai',
-	AI_MODEL: process.env.AI_MODEL ?? 'gpt-4o-mini',
+	AI_PROVIDER: process.env.AI_PROVIDER ?? 'gemini',
+	AI_MODEL: process.env.AI_MODEL ?? 'gemini-2.5-flash',
 	AI_API_KEY: process.env.AI_API_KEY ?? '',
 	AI_MAX_TOKENS: readInt('AI_MAX_TOKENS', 1024),
 	AI_CORPUS_THRESHOLD: readFloat('AI_CORPUS_THRESHOLD', 0.72),
