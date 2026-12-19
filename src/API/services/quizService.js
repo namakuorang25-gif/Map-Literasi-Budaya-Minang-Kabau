@@ -1,49 +1,52 @@
-import { runMakeQuizPipeline } from "../../AI/pipelines/makeQuiz.js";
 import { appConfig } from "../../configurate/app.js";
 import { quizRepo } from "../../database/repositories/quiz.js";
 import { regionsRepo } from "../../database/repositories/regions.js";
 import { stampsRepo } from "../../database/repositories/stamps.js";
 import { AppError } from "../errors.js";
 
+const answerOptions = new Set(["A", "B", "C", "D"]);
+
 export const quizService = {
   async createQuiz(visitorId, { regionSlug }) {
     const region = await regionsRepo.findBySlug(regionSlug);
-
     if (!region) {
       throw new AppError("Daerah tidak ditemukan.", 404, "NOT_FOUND");
     }
 
-    const quiz = await runMakeQuizPipeline({
-      regionName: region.name,
-      regionSlug,
-    });
-
-    if (!quiz.questions || quiz.questions.length === 0) {
+    const questions = await quizRepo.findQuestionsByRegion(
+      region.id,
+      appConfig.quiz.questionCount,
+    );
+    if (!Array.isArray(questions) || questions.length === 0) {
       throw new AppError(
-        "Belum tersedia sumber yang cukup untuk membuat kuis.",
+        "Belum tersedia soal kuis untuk daerah ini.",
         422,
-        "INSUFFICIENT_CONTEXT",
+        "QUIZ_NOT_AVAILABLE",
       );
     }
 
     const session = await quizRepo.createSession({
       id: crypto.randomUUID(),
       visitorId,
-      regionSlug,
-      questions: quiz.questions,
+      regionId: region.id,
+      regionSlug: region.slug,
+      questions,
     });
 
     return {
       sessionId: session.id,
-      regionSlug: quiz.regionSlug,
-      questionCount: quiz.questionCount,
-      questions: quiz.publicQuestions,
+      regionSlug: region.slug,
+      questionCount: questions.length,
+      questions: questions.map(({ id, prompt, options }) => ({
+        id,
+        prompt,
+        options,
+      })),
     };
   },
 
   async submitAnswers(visitorId, { sessionId, answers }) {
     const session = await quizRepo.findSession(sessionId);
-
     if (!session || session.visitorId !== visitorId) {
       throw new AppError("Sesi kuis tidak ditemukan.", 404, "NOT_FOUND");
     }
@@ -59,25 +62,27 @@ export const quizService = {
     const questionIds = new Set(
       session.questions.map((question) => question.id),
     );
+    const answerIds = answers.map((answer) => answer.questionId);
 
     if (
-      answers.length !== session.questions.length ||
-      answers.some((answer) => !questionIds.has(answer.questionId))
+      answers.length === 0 ||
+      answers.some(
+        (answer) =>
+          !questionIds.has(answer.questionId) ||
+          !answerOptions.has(answer.answer),
+      ) ||
+      new Set(answerIds).size !== answerIds.length
     ) {
       throw new AppError(
-        "Jawaban harus mencakup seluruh soal kuis.",
+        "Daftar jawaban kuis tidak valid.",
         400,
-        "INCOMPLETE_ANSWERS",
+        "BAD_REQUEST",
       );
     }
 
     const answersByQuestionId = new Map(
-      answers.map(({ questionId, selectedAnswer }) => [
-        questionId,
-        selectedAnswer,
-      ]),
+      answers.map(({ questionId, answer }) => [questionId, answer]),
     );
-
     const correct = session.questions.reduce(
       (count, question) =>
         count +
@@ -86,11 +91,20 @@ export const quizService = {
           : 0),
       0,
     );
-
-    const score = Math.round((correct / session.questions.length) * 100);
-
-    const passed = score >= appConfig.quiz.passScore;
-
+    const totalCount = session.questions.length;
+    const answeredCount = session.questions.filter((question) =>
+      answersByQuestionId.has(question.id),
+    ).length;
+    const score = Math.round((correct / totalCount) * 100);
+    const complete = answeredCount === totalCount;
+    const passed = complete && score >= appConfig.quiz.passScore;
+    const latestAnswer = answers.at(-1);
+    const latestQuestion = session.questions.find(
+      (question) => question.id === latestAnswer.questionId,
+    );
+    const latestCorrect =
+      answersByQuestionId.get(latestQuestion.id) ===
+      latestQuestion.correctAnswer;
     const stamp =
       passed && session.regionId
         ? await stampsRepo.award(visitorId, session.regionId, score)
@@ -98,6 +112,13 @@ export const quizService = {
 
     return {
       score,
+      progress: score,
+      correctCount: correct,
+      totalCount,
+      answeredCount,
+      complete,
+      latestCorrect,
+      latestExplanation: latestQuestion.explanation,
       passed,
       receivedCount: answers.length,
       stamp,

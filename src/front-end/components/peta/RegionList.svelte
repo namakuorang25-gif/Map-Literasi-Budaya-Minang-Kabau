@@ -2,15 +2,14 @@
 	import { resolve } from '$app/paths';
 	let { regions = [] } = $props();
 
-	// Mengambil semua gambar logo dari folder assets/logo/
-	// Jika folder assets ada di luar src/lib, sesuaikan path-nya (misal: '../../../assets/logo/*')
+	// Ambil semua file logo dari folder assets/logo/
 	const logoModules = import.meta.glob('#lib/assets/logo/*', {
 		eager: true,
 		query: '?url',
 		import: 'default'
 	});
 
-	// Pemetaan slug daerah ke nama file logo asli di folder assets/logo/
+	// Cocokkan slug daerah dengan nama file logo aslinya
 	const fileBySlug = {
 		'agam': 'LogoKabupatenAgam.png',
 		'dharmasraya': 'LogoKabupatenDharmasraya.png',
@@ -43,43 +42,44 @@
 	}
 </script>
 
-<div class="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
-	<header class="flex items-center justify-between border-b border-stone-200 px-4 py-3">
-		<div>
-			<h2 class="font-semibold text-stone-900">Daerah</h2>
-			<p class="text-xs text-stone-500">Kabupaten dan kota</p>
-		</div>
-		<span
-			class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-amber-900"
-			aria-label={`${regions.length} daerah`}
-		>
-			{regions.length}
-		</span>
-	</header>
+<ul
+	class="region-list flex h-full flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1"
+>
+	{#each regions as region (region.slug)}
+		{@const logoUrl = getLogo(region.slug)}
+		<li class="shrink-0">
+			<a
+				href={resolve(`/peta/${region.slug}`)}
+				class="group flex items-center gap-3 rounded-xl border border-amber-200/80 border-l-4 border-l-[#9B2C16] bg-white px-3.5 py-2.5 shadow-sm transition-all duration-200 hover:bg-amber-50/60 hover:shadow-md"
+			>
+				{#if logoUrl}
+					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50/60 p-1">
+						<img
+							src={logoUrl}
+							alt="Logo {region.name}"
+							class="h-full w-full object-contain"
+						/>
+					</div>
+				{/if}
 
-	<nav class="min-h-0 flex-1 overflow-y-auto p-2" aria-label="Pilih daerah">
-		<ul class="space-y-1">
-			{#each regions as region (region.slug)}
-				<li>
-					<a
-						href={`/peta/${region.slug}`}
-						class="group flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-					>
-						<span class="min-w-0">
-							<span class="block truncate text-sm font-medium text-stone-800">{region.name}</span>
-							<span class="block truncate text-xs text-stone-500">{region.capital}</span>
-						</span>
-						<svg
-							aria-hidden="true"
-							viewBox="0 0 16 16"
-							fill="none"
-							class="h-4 w-4 shrink-0 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-800"
-						>
-							<path d="M3 8h9m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" />
-						</svg>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</nav>
-</div>
+				<div class="min-w-0 flex-1">
+					<p class="truncate text-sm font-semibold text-stone-900 group-hover:text-amber-900">
+						{region.name}
+					</p>
+					<p class="truncate text-xs text-stone-500">{region.capital}</p>
+				</div>
+			</a>
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.region-list {
+		scrollbar-width: none;
+	}
+
+	.region-list::-webkit-scrollbar {
+		display: none;
+	}
+</style>
+

@@ -1,39 +1,33 @@
-const regionData = [
-	['agam', 'Kabupaten Agam', 'Lubuk Basung'],
-	['dharmasraya', 'Kabupaten Dharmasraya', 'Pulau Punjung'],
-	['kepulauan-mentawai', 'Kabupaten Kepulauan Mentawai', 'Tuapejat'],
-	['lima-puluh-kota', 'Kabupaten Lima Puluh Kota', 'Sarilamak'],
-	['padang-pariaman', 'Kabupaten Padang Pariaman', 'Parit Malintang'],
-	['pasaman', 'Kabupaten Pasaman', 'Lubuk Sikaping'],
-	['pasaman-barat', 'Kabupaten Pasaman Barat', 'Simpang Empat'],
-	['pesisir-selatan', 'Kabupaten Pesisir Selatan', 'Painan'],
-	['sijunjung', 'Kabupaten Sijunjung', 'Muaro Sijunjung'],
-	['solok', 'Kabupaten Solok', 'Arosuka'],
-	['solok-selatan', 'Kabupaten Solok Selatan', 'Padang Aro'],
-	['tanah-datar', 'Kabupaten Tanah Datar', 'Batusangkar'],
-	['padang', 'Kota Padang', 'Padang'],
-	['bukittinggi', 'Kota Bukittinggi', 'Bukittinggi'],
-	['padang-panjang', 'Kota Padang Panjang', 'Padang Panjang'],
-	['pariaman', 'Kota Pariaman', 'Pariaman'],
-	['payakumbuh', 'Kota Payakumbuh', 'Payakumbuh'],
-	['sawahlunto', 'Kota Sawahlunto', 'Sawahlunto'],
-	['kota-solok', 'Kota Solok', 'Solok']
-];
+import { pool } from "../../configurate/database.js";
 
-export const regions = regionData.map(([slug, name, capital], index) => ({
-	id: index + 1,
-	slug,
-	name,
-	capital,
-	description: `${name} merupakan bagian dari kawasan budaya dan pariwisata Sumatera Barat.`
-}));
+function mapRegion(row) {
+  return {
+    id: row.id,
+    slug: row.kode.replaceAll("_", "-"),
+    name: row.nama,
+    capital: null,
+    description: row.tagline,
+  };
+}
 
 export const regionsRepo = {
-	async findAll() {
-		return regions.map((region) => ({ ...region }));
-	},
-	async findBySlug(slug) {
-		const region = regions.find((item) => item.slug === slug);
-		return region ? { ...region } : null;
-	}
+  async findAll() {
+    const [rows] = await pool.execute(
+      "SELECT id, kode, nama, tagline FROM kota ORDER BY id",
+    );
+
+    return rows.map(mapRegion);
+  },
+
+  async findBySlug(slug) {
+    const [rows] = await pool.execute(
+      `SELECT id, kode, nama, tagline
+       FROM kota
+       WHERE REPLACE(kode, '_', '-') = ?
+       LIMIT 1`,
+      [slug],
+    );
+
+    return rows.length ? mapRegion(rows[0]) : null;
+  },
 };

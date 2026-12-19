@@ -67,19 +67,16 @@ export function validateQuizAnswerBody(body) {
       );
     }
 
-    if (!Number.isInteger(answer.questionId) || answer.questionId < 1) {
-      throw new AppError(
-        `Question ID nomor ${index + 1} tidak valid.`,
-        400,
-        "BAD_REQUEST",
-      );
-    }
+    const questionId = requireString(
+      answer.questionId,
+      `answers[${index}].questionId`,
+    );
+    const selectedAnswer = requireString(
+      answer.answer,
+      `answers[${index}].answer`,
+    ).toUpperCase();
 
-    if (
-      !Number.isInteger(answer.selectedAnswer) ||
-      answer.selectedAnswer < 0 ||
-      answer.selectedAnswer > 3
-    ) {
+    if (!["A", "B", "C", "D"].includes(selectedAnswer)) {
       throw new AppError(
         `Pilihan jawaban nomor ${index + 1} tidak valid.`,
         400,
@@ -87,14 +84,10 @@ export function validateQuizAnswerBody(body) {
       );
     }
 
-    return {
-      questionId: answer.questionId,
-      selectedAnswer: answer.selectedAnswer,
-    };
+    return { questionId, answer: selectedAnswer };
   });
 
   const questionIds = answers.map((answer) => answer.questionId);
-
   if (new Set(questionIds).size !== questionIds.length) {
     throw new AppError(
       "Terdapat jawaban dengan questionId duplikat.",

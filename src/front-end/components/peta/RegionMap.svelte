@@ -1,5 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -14,7 +15,7 @@
 	let baseZoom = 6;
 
 	const MIN_ZOOM_PERCENT = 50;
-	const MAX_ZOOM_PERCENT = 200;
+	const MAX_ZOOM_PERCENT = 300;
 	const ZOOM_STEP_PERCENT = 25;
 
 	const REGION_COLORS = {
@@ -113,7 +114,10 @@
 		container.append(description);
 
 		const detailsLink = document.createElement('a');
-		detailsLink.href = `/peta/${place.regionSlug}/${place.slug}`;
+		detailsLink.href = resolve('/peta/[daerah]/[tempat]', {
+			daerah: place.regionSlug,
+			tempat: place.slug
+		});
 		detailsLink.textContent = 'Lihat informasi tempat';
 		container.append(detailsLink);
 
@@ -130,6 +134,71 @@
 		}
 
 		return container;
+	}
+
+	const MARKER_STYLES = {
+		hospital: { color: '#dc2626', icon: 'cross' },
+		'rumah-sakit': { color: '#dc2626', icon: 'cross' },
+		school: { color: '#2563eb', icon: 'school' },
+		sekolah: { color: '#2563eb', icon: 'school' },
+		masjid: { color: '#059669', icon: 'mosque' },
+		wisata: { color: '#059669', icon: 'camera' },
+		budaya: { color: '#7c3aed', icon: 'museum' },
+		kuliner: { color: '#ea580c', icon: 'fork' },
+		sejarah: { color: '#b91c1c', icon: 'museum' },
+		arsitektur: { color: '#2563eb', icon: 'museum' },
+		tradisi: { color: '#0d9488', icon: 'spark' }
+	};
+
+	function getMarkerStyle(place) {
+		const markerKey = (
+			place.markerType ??
+			place.categorySlug ??
+			place.categoryName ??
+			''
+		)
+			.toString()
+			.toLowerCase()
+			.trim();
+
+		return MARKER_STYLES[markerKey] ?? MARKER_STYLES.wisata;
+	}
+
+	function createMarkerSvg(style) {
+		const icons = {
+			cross: '<path d="M22 10h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="currentColor"/>',
+			school:
+				'<path d="M29 11 10 21l19 10 19-10zM14 26v7c4 3 26 3 30 0v-7l-15 8z" fill="currentColor"/>',
+			mosque:
+				'<path d="M29 13c-8 4-10 10-10 16h20c0-6-2-12-10-16zM29 31c-7 0-13 4-13 8h26c0-4-6-8-13-8z" fill="currentColor"/>',
+			camera:
+				'<path d="M20 16h8l3 4h8v18H19V20h4zm5 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill="currentColor"/>',
+			museum:
+				'<path d="M29 9 12 17v4h34v-4zm-13 14h5v12h-5zm9 0h5v12h-5zm9 0h5v12h-5zM10 37h38v5H10z" fill="currentColor"/>',
+			fork:
+				'<path d="M20 10v12m5-12v12m5-12v12m-10 2h10v24h-5V24h-5zm15-2v27h5V26c7-2 7-13 0-16z" fill="currentColor"/>',
+			spark:
+				'<path d="m29 9 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="currentColor"/>'
+		};
+
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.setAttribute('viewBox', '0 0 58 62');
+		svg.setAttribute('aria-hidden', 'true');
+		svg.setAttribute('class', 'map-place-marker-svg');
+		svg.innerHTML = `
+			<path d="M29 2C14.6 2 3 13.2 3 27.1 3 44.7 29 60 29 60s26-15.3 26-32.9C55 13.2 43.4 2 29 2z" fill="${style.color}" stroke="#fff" stroke-width="3"/>
+			<circle cx="29" cy="27" r="16" fill="#fff"/>
+		`;
+
+		const iconContainer = document.createElementNS(
+			'http://www.w3.org/2000/svg',
+			'g'
+		);
+		iconContainer.setAttribute('transform', 'translate(0 10)');
+		iconContainer.setAttribute('color', style.color);
+		iconContainer.innerHTML = icons[style.icon] ?? icons.spark;
+		svg.append(iconContainer);
+		return svg;
 	}
 
 	function updateZoomPercent() {
@@ -150,9 +219,7 @@
 			Math.min(MAX_ZOOM_PERCENT, zoomPercent + delta)
 		);
 		zoomPercent = nextPercent;
-		mapInstance.zoomTo(baseZoom + Math.log2(nextPercent / 100), {
-			duration: 180
-		});
+		mapInstance.jumpTo({ zoom: baseZoom + Math.log2(nextPercent / 100) });
 	}
 
 	function addPlaceMarkers(map, maplibre, mapPlaces) {
@@ -169,11 +236,7 @@
 			button.className = 'map-place-marker';
 			button.setAttribute('aria-label', `Informasi tentang ${place.name}`);
 			button.title = place.name;
-			const icon = document.createElement('img');
-			icon.src = '/icons3d/rumah-gadang-marker.png';
-			icon.alt = '';
-			icon.draggable = false;
-			button.append(icon);
+			button.append(createMarkerSvg(getMarkerStyle(place)));
 			markerElement.append(button);
 
 			const popup = new maplibre.Popup({
@@ -207,7 +270,10 @@
 							{
 								id: 'background',
 								type: 'background',
-								paint: { 'background-color': '#f5f5f4' }
+								paint: {
+									'background-color': '#f5f5f4',
+									'background-opacity': 0
+								}
 							}
 						]
 					},
@@ -216,6 +282,7 @@
 					pitch: 20,
 					bearing: -8,
 					maxPitch: 35,
+					dragPan: true,
 					dragRotate: false,
 					pitchWithRotate: false,
 					scrollZoom: false,
@@ -223,6 +290,7 @@
 				});
 
 				map.on('error', (event) => {
+					if (disposed) return;
 					console.error('Peta interaktif gagal dimuat.', event.error);
 					if (!map.isStyleLoaded()) {
 						loadError =
@@ -232,6 +300,7 @@
 				});
 
 				map.on('load', () => {
+					if (disposed) return;
 					void (async () => {
 						try {
 							const regionsToDisplay = selectedRegion
@@ -275,7 +344,7 @@
 							if (!selectedRegion) {
 								map.on('click', 'region-fill', (event) => {
 									const slug = event.features?.[0]?.properties?.regionSlug;
-									if (slug) void goto(`/peta/${slug}`);
+									if (slug) void goto(resolve('/peta/[daerah]', { daerah: slug }));
 								});
 								map.on('mouseenter', 'region-fill', () => {
 									map.getCanvas().style.cursor = 'pointer';
@@ -303,9 +372,12 @@
 								duration: 0
 							});
 
+							map.jumpTo({ zoom: map.getZoom() + 1 });
 							baseZoom = map.getZoom();
-							map.setMinZoom(Math.max(0, baseZoom - 1));
-							map.setMaxZoom(baseZoom + 1);
+							map.setMinZoom(
+								Math.max(0, baseZoom + Math.log2(MIN_ZOOM_PERCENT / 100))
+							);
+							map.setMaxZoom(baseZoom + Math.log2(MAX_ZOOM_PERCENT / 100));
 							zoomPercent = 100;
 							zoomReady = true;
 							mapInstance = map;
@@ -313,15 +385,17 @@
 
 							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
 						} catch (error) {
+							if (disposed) return;
 							console.error('Batas wilayah gagal ditampilkan.', error);
 							loadError =
 								'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
 						} finally {
-							isLoading = false;
+							if (!disposed) isLoading = false;
 						}
 					})();
 				});
 			} catch (error) {
+				if (disposed) return;
 				console.error('Peta interaktif gagal diinisialisasi.', error);
 				loadError =
 					'Peta tidak dapat dibuka. Muat ulang halaman untuk mencoba lagi.';
@@ -342,7 +416,7 @@
 
 <div
 	bind:this={mapElement}
-	class={`relative min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 ${
+	class={`peta-map-canvas relative min-w-0 overflow-hidden rounded-xl bg-transparent ${
 		selectedRegion
 			? 'h-[24rem] sm:h-[30rem] lg:h-[34rem]'
 			: 'h-[32rem] sm:h-[36rem] lg:h-[calc(100vh-8rem)] lg:max-h-[52rem]'
@@ -404,6 +478,11 @@
 </div>
 
 <style>
+	:global(.peta-map-page .peta-map-canvas) {
+		height: 100%;
+		max-height: none;
+	}
+
 	:global(.map-place-marker-anchor) {
 		display: grid;
 		width: 64px;

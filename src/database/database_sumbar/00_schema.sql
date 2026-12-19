@@ -12,9 +12,6 @@ USE sumbar_kota;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS v_hasil_kuis;
 DROP VIEW  IF EXISTS v_soal_lengkap;
-DROP TABLE IF EXISTS rute_titik;
-DROP TABLE IF EXISTS rute;
-DROP TABLE IF EXISTS stempel;
 DROP TABLE IF EXISTS jawaban_peserta;
 DROP TABLE IF EXISTS percobaan_kuis;
 DROP TABLE IF EXISTS opsi_jawaban;
@@ -165,33 +162,38 @@ FROM (
   GROUP BY p.id, p.peserta, p.waktu, k.nama
 ) h;
 
+
+-- ---------- stempel ----------
 CREATE TABLE stempel (
-  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  visitor_id  CHAR(36) NOT NULL,
-  kota_id     TINYINT UNSIGNED NOT NULL,
-  sumber      VARCHAR(30) NOT NULL,            -- mis. 'kuis'
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  visitor_id CHAR(36) NOT NULL,
+  kota_id TINYINT UNSIGNED NOT NULL,
+  sumber VARCHAR(30) NOT NULL,
   percobaan_id INT UNSIGNED NULL,
   diraih_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_stempel (visitor_id, kota_id),  -- award() idempoten
+  UNIQUE KEY uq_stempel (visitor_id, kota_id),
   FOREIGN KEY (kota_id) REFERENCES kota(id),
-  FOREIGN KEY (percobaan_id) REFERENCES percobaan_kuis(id) ON DELETE SET NULL
-);
+  FOREIGN KEY (percobaan_id)
+    REFERENCES percobaan_kuis(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
 
+-- ---------- rute ----------
 CREATE TABLE rute (
-  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  visitor_id  CHAR(36) NOT NULL,
-  judul       VARCHAR(120) NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  visitor_id CHAR(36) NOT NULL,
+  judul VARCHAR(120) NULL,
   dibuat_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_rute_visitor (visitor_id)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE rute_titik (
-  rute_id  INT UNSIGNED NOT NULL,
-  urutan   TINYINT UNSIGNED NOT NULL,
-  kota_id  TINYINT UNSIGNED NOT NULL,
-  konten_id INT UNSIGNED NULL,                  -- objek wisata, bila ada
+  rute_id INT UNSIGNED NOT NULL,
+  urutan TINYINT UNSIGNED NOT NULL,
+  kota_id TINYINT UNSIGNED NOT NULL,
+  konten_id INT UNSIGNED NULL,
   PRIMARY KEY (rute_id, urutan),
   FOREIGN KEY (rute_id) REFERENCES rute(id) ON DELETE CASCADE,
   FOREIGN KEY (kota_id) REFERENCES kota(id),
   FOREIGN KEY (konten_id) REFERENCES konten(id) ON DELETE SET NULL
-);
+) ENGINE=InnoDB;
+

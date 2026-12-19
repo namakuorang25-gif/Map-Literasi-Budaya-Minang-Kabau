@@ -7,20 +7,21 @@ console.log("=== TEST QUIZ VALIDATOR ===");
 const valid = validateQuizAnswerBody({
   sessionId: "session-123",
   answers: [
-    { questionId: 1, selectedAnswer: 0 },
-    { questionId: 2, selectedAnswer: 2 },
+    { questionId: "agam-1", answer: "A" },
+    { questionId: "agam-2", answer: "C" },
   ],
 });
 
 assert.equal(valid.sessionId, "session-123");
 assert.equal(valid.answers.length, 2);
+assert.equal(valid.answers[0].answer, "A");
 console.log("Jawaban valid: LULUS");
 
 // 2. Session ID kosong
 assert.throws(() =>
   validateQuizAnswerBody({
     sessionId: "",
-    answers: [{ questionId: 1, selectedAnswer: 0 }],
+    answers: [{ questionId: "agam-1", answer: "A" }],
   }),
 );
 console.log("Session ID kosong: LULUS");
@@ -29,7 +30,7 @@ console.log("Session ID kosong: LULUS");
 assert.throws(() =>
   validateQuizAnswerBody({
     sessionId: "session-123",
-    answers: [{ questionId: 1, selectedAnswer: 5 }],
+    answers: [{ questionId: "agam-1", answer: "E" }],
   }),
 );
 console.log("Pilihan tidak valid: LULUS");
@@ -39,8 +40,8 @@ assert.throws(() =>
   validateQuizAnswerBody({
     sessionId: "session-123",
     answers: [
-      { questionId: 1, selectedAnswer: 0 },
-      { questionId: 1, selectedAnswer: 2 },
+      { questionId: "agam-1", answer: "A" },
+      { questionId: "agam-1", answer: "C" },
     ],
   }),
 );

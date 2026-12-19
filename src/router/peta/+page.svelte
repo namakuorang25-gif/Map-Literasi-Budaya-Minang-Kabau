@@ -6,16 +6,31 @@
 </script>
 
 <div
-	class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6"
+	class="peta-map-page grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6"
 >
 	<aside
-		class="h-[22rem] min-w-0 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:max-h-[52rem] lg:min-h-[32rem]"
+		class="order-2 min-h-0 min-w-0 overflow-hidden lg:order-1"
 		aria-label="Daftar kabupaten dan kota"
 	>
 		<RegionList regions={data.regions} />
 	</aside>
 
-	<section class="min-w-0" aria-label="Peta interaktif Sumatera Barat">
+	<section
+		class="order-1 min-h-0 min-w-0 lg:order-2"
+		aria-label="Peta interaktif Sumatera Barat"
+	>
 		<RegionMap regions={data.regions} />
 	</section>
 </div>
+
+<style>
+	.peta-map-page {
+		grid-template-rows: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	}
+
+	@media (min-width: 64rem) {
+		.peta-map-page {
+			grid-template-rows: minmax(0, 1fr);
+		}
+	}
+</style>

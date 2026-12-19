@@ -7,32 +7,25 @@ Buat soal pilihan ganda hanya berdasarkan konteks yang diberikan.
 
 Aturan:
 1. Buat tepat sejumlah soal yang diminta.
-2. Setiap soal memiliki empat pilihan jawaban.
-3. Hanya ada satu jawaban benar.
-4. Gunakan bahasa Indonesia yang jelas.
+2. Setiap soal memiliki empat pilihan berlabel A, B, C, dan D.
+3. Hanya ada satu jawaban benar untuk setiap soal.
+4. Gunakan bahasa Indonesia yang jelas dan tidak mengulang pertanyaan.
 5. Jangan membuat informasi di luar konteks.
-6. Jangan mengulang pertanyaan.
-7. Keluarkan JSON valid tanpa Markdown atau teks tambahan.
+6. Kunci jawaban harus berupa huruf A, B, C, atau D sesuai label pilihan.
+7. Sertakan penjelasan singkat yang didukung oleh konteks.
+8. Keluarkan JSON valid tanpa Markdown atau teks tambahan.
 
 Gunakan struktur JSON berikut:
 {
-    "questions": [
-        {
-            "question": "Pertanyaan",
-            "options": [
-                "Pilihan A",
-                "Pilihan B",
-                "Pilihan C",
-                "Pilihan D"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Penjelasan jawaban"
-        }
-    ]
+  "questions": [
+    {
+      "prompt": "Pertanyaan",
+      "options": ["A. Pilihan A", "B. Pilihan B", "C. Pilihan C", "D. Pilihan D"],
+      "correctAnswer": "A",
+      "explanation": "Penjelasan jawaban"
+    }
+  ]
 }
-
-correctAnswer menggunakan indeks array:
-0 = A, 1 = B, 2 = C, 3 = D.
 `,
     prompt: `Daerah: ${regionName}
 Jumlah soal: ${questionCount}
