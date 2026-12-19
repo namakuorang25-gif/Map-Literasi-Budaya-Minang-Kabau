@@ -1,6 +1,6 @@
 export function buildKuisPrompt({ regionName, questionCount, context }) {
-    return {
-        system: `
+  return {
+    system: `
 Kamu adalah pembuat soal kuis literasi budaya Minangkabau.
 
 Buat soal pilihan ganda hanya berdasarkan konteks yang diberikan.
@@ -34,10 +34,10 @@ Gunakan struktur JSON berikut:
 correctAnswer menggunakan indeks array:
 0 = A, 1 = B, 2 = C, 3 = D.
 `,
-        prompt: `Daerah: ${regionName}
+    prompt: `Daerah: ${regionName}
 Jumlah soal: ${questionCount}
 
 Konteks:
-${context}`
-    };
+${context}`,
+  };
 }
