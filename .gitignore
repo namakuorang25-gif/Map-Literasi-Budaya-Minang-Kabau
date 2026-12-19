@@ -1,0 +1,15 @@
+# Dependencies & build output (jangan pernah di-commit!)
+node_modules/
+.svelte-kit/
+build/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
