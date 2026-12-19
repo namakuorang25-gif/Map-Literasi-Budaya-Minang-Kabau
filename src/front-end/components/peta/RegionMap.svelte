@@ -29,10 +29,12 @@
 		const assetEntry = Object.entries(geojsonUrls).find(
 			([filePath]) => slugFromPath(filePath) === region.slug
 		);
-		if (!assetEntry) throw new Error(`Batas wilayah ${region.name} tidak ditemukan.`);
+		if (!assetEntry)
+			throw new Error(`Batas wilayah ${region.name} tidak ditemukan.`);
 
 		const response = await fetch(assetEntry[1]);
-		if (!response.ok) throw new Error(`Gagal memuat batas wilayah ${region.name}.`);
+		if (!response.ok)
+			throw new Error(`Gagal memuat batas wilayah ${region.name}.`);
 
 		return response.json();
 	}
@@ -54,7 +56,8 @@
 
 				const tileLayer = leaflet
 					.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-						attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+						attribution:
+							'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 						maxZoom: 19,
 						className: 'map-tiles'
 					})
@@ -89,7 +92,9 @@
 							featureLayer.on('mouseover', () => {
 								featureLayer.setStyle({ fillOpacity: 0.35, weight: 2 });
 							});
-							featureLayer.on('mouseout', () => boundary.resetStyle(featureLayer));
+							featureLayer.on('mouseout', () =>
+								boundary.resetStyle(featureLayer)
+							);
 							featureLayer.on('click', () => {
 								void goto(`/peta/${region.slug}`);
 							});
@@ -99,7 +104,8 @@
 				});
 
 				const bounds = leaflet.featureGroup(boundaries).getBounds();
-				if (!bounds.isValid()) throw new Error('Batas daerah tidak memiliki koordinat yang valid.');
+				if (!bounds.isValid())
+					throw new Error('Batas daerah tidak memiliki koordinat yang valid.');
 
 				map.fitBounds(bounds, {
 					padding: [24, 24],
@@ -107,7 +113,8 @@
 				});
 			} catch (error) {
 				console.error('Peta daerah gagal dimuat.', error);
-				loadError = 'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
+				loadError =
+					'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
 			} finally {
 				isLoading = false;
 			}
@@ -130,11 +137,13 @@
 			: 'h-[32rem] sm:h-[36rem] lg:h-[calc(100vh-8rem)] lg:max-h-[52rem]'
 	}`}
 	role="region"
-	aria-label={selectedRegion ? `Peta ${selectedRegion.name}` : 'Peta interaktif Sumatera Barat'}
+	aria-label={selectedRegion
+		? `Peta ${selectedRegion.name}`
+		: 'Peta interaktif Sumatera Barat'}
 >
 	{#if isLoading}
 		<p
-			class="pointer-events-none absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
+			class="pointer-events-none absolute top-4 left-1/2 z-[1000] -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
 			role="status"
 		>
 			Memuat batas daerah…
@@ -143,7 +152,7 @@
 
 	{#if loadError}
 		<p
-			class="absolute left-4 right-4 top-4 z-[1000] rounded-md bg-white px-3 py-2 text-sm text-red-800 shadow-sm"
+			class="absolute top-4 right-4 left-4 z-[1000] rounded-md bg-white px-3 py-2 text-sm text-red-800 shadow-sm"
 			role="alert"
 		>
 			{loadError}
