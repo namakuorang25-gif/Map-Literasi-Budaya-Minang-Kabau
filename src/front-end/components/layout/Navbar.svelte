@@ -11,13 +11,6 @@
 			icon: 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'
 		},
 		{
-			href: '/rute',
-			label: 'Rute',
-			cornerClass: 'rounded-none',
-			paddingClass: 'px-[10px] sm:px-[14px]',
-			icon: 'M6 19a2 2 0 100-4 2 2 0 000 4zm12-10a2 2 0 100-4 2 2 0 000 4zM8 17h3a4 4 0 004-4V9'
-		},
-		{
 			href: '/kuis',
 			label: 'Kuis',
 			cornerClass: 'rounded-l-none rounded-r-full',
@@ -28,7 +21,7 @@
 </script>
 
 <header class="sticky top-0 z-40 shadow-sm">
-	<nav aria-label="Navigasi utama" class="marawa-navbar">
+	<nav aria-label="Navigasi utama" class="site-navbar">
 		<div
 			class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-4"
 		>
@@ -42,7 +35,7 @@
 						class="h-10 w-10 rounded-lg object-contain"
 					/>
 				</div>
-				<span class="whitespace-nowrap text-xl font-extrabold tracking-tight text-[#171717]">
+				<span class="whitespace-nowrap text-xl font-extrabold tracking-tight text-[#FFF8EB]">
 					Literasi Minang
 				</span>
 			</a>
