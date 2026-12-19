@@ -2,15 +2,14 @@
 	import { resolve } from '$app/paths';
 	let { regions = [] } = $props();
 
-	// Mengambil semua gambar logo dari folder assets/logo/
-	// Jika folder assets ada di luar src/lib, sesuaikan path-nya (misal: '../../../assets/logo/*')
-	const logoModules = import.meta.glob('#lib/assets/logo/*', {
+	// Mengambil gambar logo wilayah dari folder logo utama.
+	const logoModules = import.meta.glob('#lib/assets/logo/Logo*', {
 		eager: true,
 		query: '?url',
 		import: 'default'
 	});
 
-	// Pemetaan slug daerah ke nama file logo asli di folder assets/logo/
+	// Pemetaan slug daerah ke nama file logo di assets/logo.
 	const fileBySlug = {
 		'agam': 'LogoKabupatenAgam.png',
 		'dharmasraya': 'LogoKabupatenDharmasraya.png',
@@ -45,9 +44,16 @@
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> bef749b (Merapikan keseluruhan dan menghilangkan mvp tidak diperlukan (gagal))
 <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+=======
+<ul
+	aria-label="Pilih kabupaten atau kota"
+	class="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain pr-2"
+>
+>>>>>>> 7492f17 (setengah jalan front end)
 	{#each regions as region (region.slug)}
 		{@const logoUrl = getLogo(region.slug)}
 		<li>
@@ -71,10 +77,10 @@
 
 				<!-- Teks Nama Kabupaten & Ibu Kota di Sebelah Kanan -->
 				<div class="min-w-0">
-					<p class="truncate font-semibold text-stone-900 group-hover:text-amber-900">
+					<p class="break-words text-sm font-semibold leading-snug text-stone-900 group-hover:text-amber-900">
 						{region.name}
 					</p>
-					<p class="truncate text-xs text-stone-500">{region.capital}</p>
+					<p class="break-words text-xs text-stone-500">{region.capital}</p>
 				</div>
 			</a>
 		</li>
