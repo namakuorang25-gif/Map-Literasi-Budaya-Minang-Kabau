@@ -172,15 +172,15 @@
 		svg.setAttribute('aria-hidden', 'true');
 		svg.setAttribute('class', 'map-place-marker-svg');
 		svg.innerHTML = `
-			<path d="M29 2C14.6 2 3 13.2 3 27.1 3 44.7 29 60 29 60s26-15.3 26-32.9C55 13.2 43.4 2 29 2z" fill="${style.color}" stroke="#fff" stroke-width="3"/>
-			<circle cx="29" cy="27" r="16" fill="#fff"/>
+			<path d="M29 2C14.6 2 3 13.2 3 27.1 3 44.7 29 60 29 60s26-15.3 26-32.9C55 13.2 43.4 2 29 2z" fill="${style.color}" stroke="#fff" stroke-width="2"/>
+			<circle cx="29" cy="27" r="18" fill="#fff"/>
 		`;
 
 		const iconContainer = document.createElementNS(
 			'http://www.w3.org/2000/svg',
 			'g'
 		);
-		iconContainer.setAttribute('transform', 'translate(0 10)');
+		iconContainer.setAttribute('transform', 'translate(8 6) scale(0.72)');
 		iconContainer.setAttribute('color', style.color);
 		iconContainer.innerHTML = icons[style.icon] ?? icons.spark;
 		svg.append(iconContainer);
