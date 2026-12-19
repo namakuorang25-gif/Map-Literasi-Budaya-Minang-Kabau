@@ -3,6 +3,9 @@
 	let { active = null } = $props();
 	const categories = [
 		{ slug: null, label: 'Semua' },
+		{ slug: 'wisata', label: 'Wisata' },
+		{ slug: 'budaya', label: 'Budaya' },
+		{ slug: 'masjid', label: 'Masjid' },
 		{ slug: 'sejarah', label: 'Sejarah' },
 		{ slug: 'arsitektur', label: 'Arsitektur' },
 		{ slug: 'kuliner', label: 'Kuliner' },

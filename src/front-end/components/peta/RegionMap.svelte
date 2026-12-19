@@ -5,7 +5,12 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-	let { regions = [], selectedRegion = null, places = [] } = $props();
+	let {
+		regions = [],
+		selectedRegion = null,
+		places = [],
+		onPlaceSelect = () => {}
+	} = $props();
 	let mapElement;
 	let mapInstance;
 	let loadError = $state('');
@@ -102,40 +107,6 @@
 		for (const coordinate of coordinates) extendBounds(coordinate, bounds);
 	}
 
-	function createPopupContent(place) {
-		const container = document.createElement('div');
-		const title = document.createElement('strong');
-		title.textContent = place.name;
-		container.append(title);
-
-		const description = document.createElement('p');
-		description.className = 'map-place-description';
-		description.textContent = place.summary ?? place.description ?? '';
-		container.append(description);
-
-		const detailsLink = document.createElement('a');
-		detailsLink.href = resolve('/peta/[daerah]/[tempat]', {
-			daerah: place.regionSlug,
-			tempat: place.slug
-		});
-		detailsLink.textContent = 'Lihat informasi tempat';
-		container.append(detailsLink);
-
-		if (place.coordinateSource) {
-			const source = document.createElement('p');
-			source.className = 'map-place-source';
-			const link = document.createElement('a');
-			link.href = place.coordinateSource;
-			link.target = '_blank';
-			link.rel = 'noreferrer';
-			link.textContent = 'Sumber koordinat: OpenStreetMap';
-			source.append(link);
-			container.append(source);
-		}
-
-		return container;
-	}
-
 	const MARKER_STYLES = {
 		hospital: { color: '#dc2626', icon: 'cross' },
 		'rumah-sakit': { color: '#dc2626', icon: 'cross' },
@@ -222,7 +193,7 @@
 		mapInstance.jumpTo({ zoom: baseZoom + Math.log2(nextPercent / 100) });
 	}
 
-	function addPlaceMarkers(map, maplibre, mapPlaces) {
+	function addPlaceMarkers(map, mapPlaces) {
 		for (const place of mapPlaces) {
 			const latitude = Number(place.latitude);
 			const longitude = Number(place.longitude);
@@ -237,16 +208,11 @@
 			button.setAttribute('aria-label', `Informasi tentang ${place.name}`);
 			button.title = place.name;
 			button.append(createMarkerSvg(getMarkerStyle(place)));
+			button.addEventListener('click', () => onPlaceSelect(place));
 			markerElement.append(button);
-
-			const popup = new maplibre.Popup({
-				offset: 28,
-				closeButton: true
-			}).setDOMContent(createPopupContent(place));
 
 			new maplibre.Marker({ element: markerElement, anchor: 'bottom' })
 				.setLngLat([longitude, latitude])
-				.setPopup(popup)
 				.addTo(map);
 		}
 	}
@@ -383,7 +349,7 @@
 							mapInstance = map;
 							map.on('zoomend', updateZoomPercent);
 
-							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
+							if (selectedRegion) addPlaceMarkers(map, places);
 						} catch (error) {
 							if (disposed) return;
 							console.error('Batas wilayah gagal ditampilkan.', error);
@@ -426,6 +392,15 @@
 		? `Peta ${selectedRegion.name}`
 		: 'Peta interaktif Sumatera Barat'}
 >
+	<a
+		href="https://www.openstreetmap.org/copyright"
+		target="_blank"
+		rel="noreferrer"
+		class="absolute right-2 bottom-2 z-10 rounded bg-white/90 px-1.5 py-1 text-[10px] text-stone-600 shadow-sm"
+	>
+		© OpenStreetMap contributors
+	</a>
+
 	<div
 		class="absolute top-4 left-4 z-10 inline-flex items-center rounded-lg border border-stone-200 bg-white/95 p-1 shadow-md backdrop-blur-sm"
 		role="group"
@@ -525,14 +500,4 @@
 		pointer-events: none;
 	}
 
-	:global(.map-place-description) {
-		margin: 0.35rem 0;
-		font-size: 0.85rem;
-		line-height: 1.4;
-	}
-
-	:global(.map-place-source) {
-		margin: 0.4rem 0 0;
-		font-size: 0.75rem;
-	}
 </style>
