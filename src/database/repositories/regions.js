@@ -15,7 +15,9 @@ const regionData = [
 	['bukittinggi', 'Kota Bukittinggi', 'Bukittinggi'],
 	['padang-panjang', 'Kota Padang Panjang', 'Padang Panjang'],
 	['pariaman', 'Kota Pariaman', 'Pariaman'],
-	['payakumbuh', 'Kota Payakumbuh', 'Payakumbuh']
+	['payakumbuh', 'Kota Payakumbuh', 'Payakumbuh'],
+	['sawahlunto', 'Kota Sawahlunto', 'Sawahlunto'],
+	['kota-solok', 'Kota Solok', 'Solok']
 ];
 
 export const regions = regionData.map(([slug, name, capital], index) => ({

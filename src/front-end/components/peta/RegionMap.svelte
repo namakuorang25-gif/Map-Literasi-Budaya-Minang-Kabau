@@ -1,13 +1,42 @@
 <script>
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import 'leaflet/dist/leaflet.css';
+	import 'maplibre-gl/dist/maplibre-gl.css';
+	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-	let { regions = [], selectedRegion = null } = $props();
+	let { regions = [], selectedRegion = null, places = [] } = $props();
 	let mapElement;
 	let loadError = $state('');
-	let tilesUnavailable = $state(false);
 	let isLoading = $state(true);
+
+	const REGION_COLORS = {
+		agam: '#d8a85f',
+		dharmasraya: '#7fa68b',
+		'kepulauan-mentawai': '#6ba8a1',
+		'lima-puluh-kota': '#d67d58',
+		'padang-pariaman': '#8d9cbd',
+		pasaman: '#c47b81',
+		'pasaman-barat': '#79a7c7',
+		'pesisir-selatan': '#719b83',
+		sijunjung: '#b892c3',
+		solok: '#dfb95d',
+		'solok-selatan': '#6fa6a2',
+		'tanah-datar': '#d08b67',
+		padang: '#8a9fc4',
+		bukittinggi: '#c97d88',
+		'padang-panjang': '#8eaa6b',
+		pariaman: '#65a4b8',
+		payakumbuh: '#b99567',
+		sawahlunto: '#9a8bc1',
+		'kota-solok': '#c5a75f'
+	};
+
+	const regionColorExpression = [
+		'match',
+		['get', 'regionSlug'],
+		...Object.entries(REGION_COLORS).flat(),
+		'#c88932'
+	];
 
 	const geojsonUrls = import.meta.glob('../../assets/map/*.geojson', {
 		eager: true,
@@ -36,7 +65,96 @@
 		if (!response.ok)
 			throw new Error(`Gagal memuat batas wilayah ${region.name}.`);
 
-		return response.json();
+		const geojson = await response.json();
+		const features = Array.isArray(geojson.features) ? geojson.features : [];
+
+		return features.map((feature) => ({
+			...feature,
+			properties: {
+				...(feature.properties ?? {}),
+				regionSlug: region.slug,
+				regionName: region.name
+			}
+		}));
+	}
+
+	function extendBounds(coordinates, bounds) {
+		if (!Array.isArray(coordinates)) return;
+		if (
+			typeof coordinates[0] === 'number' &&
+			typeof coordinates[1] === 'number' &&
+			Number.isFinite(coordinates[0]) &&
+			Number.isFinite(coordinates[1])
+		) {
+			bounds.extend(coordinates);
+			return;
+		}
+
+		for (const coordinate of coordinates) extendBounds(coordinate, bounds);
+	}
+
+	function createPopupContent(place) {
+		const container = document.createElement('div');
+		const title = document.createElement('strong');
+		title.textContent = place.name;
+		container.append(title);
+
+		const description = document.createElement('p');
+		description.className = 'map-place-description';
+		description.textContent = place.summary ?? place.description ?? '';
+		container.append(description);
+
+		const detailsLink = document.createElement('a');
+		detailsLink.href = `/peta/${place.regionSlug}/${place.slug}`;
+		detailsLink.textContent = 'Lihat informasi tempat';
+		container.append(detailsLink);
+
+		if (place.coordinateSource) {
+			const source = document.createElement('p');
+			source.className = 'map-place-source';
+			const link = document.createElement('a');
+			link.href = place.coordinateSource;
+			link.target = '_blank';
+			link.rel = 'noreferrer';
+			link.textContent = 'Sumber koordinat: OpenStreetMap';
+			source.append(link);
+			container.append(source);
+		}
+
+		return container;
+	}
+
+	function addPlaceMarkers(map, maplibre, mapPlaces) {
+		for (const place of mapPlaces) {
+			const latitude = Number(place.latitude);
+			const longitude = Number(place.longitude);
+			if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+
+			const markerElement = document.createElement('div');
+			markerElement.className = 'map-place-marker-anchor';
+
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'map-place-marker';
+			button.setAttribute('aria-label', `Informasi tentang ${place.name}`);
+			button.title = place.name;
+			const icon = document.createElement('img');
+			icon.src = '/icons3d/rumah-gadang-marker.png';
+			icon.alt = '';
+			icon.draggable = false;
+			button.append(icon);
+			markerElement.append(button);
+
+			const popup = new maplibre.Popup({
+				offset: 28,
+				closeButton: true
+			}).setDOMContent(createPopupContent(place));
+
+			new maplibre.Marker({ element: markerElement, anchor: 'bottom' })
+				.setLngLat([longitude, latitude])
+				.setPopup(popup)
+				.addTo(map);
+		}
 	}
 
 	onMount(() => {
@@ -45,77 +163,137 @@
 
 		async function initializeMap() {
 			try {
-				const leaflet = (await import('leaflet')).default;
+				const maplibre = await import('maplibre-gl');
 				if (disposed || !mapElement) return;
+				maplibre.setWorkerUrl(mapWorkerUrl);
 
-				map = leaflet.map(mapElement, {
-					zoomControl: true,
-					scrollWheelZoom: false,
-					preferCanvas: true
+				map = new maplibre.Map({
+					container: mapElement,
+					style: {
+						version: 8,
+						sources: {},
+						layers: [
+							{
+								id: 'background',
+								type: 'background',
+								paint: { 'background-color': '#f5f5f4' }
+							}
+						]
+					},
+					center: [100.3, -0.5],
+					zoom: 6,
+					pitch: 20,
+					bearing: -8,
+					maxPitch: 35,
+					dragRotate: false,
+					pitchWithRotate: false,
+					scrollZoom: false,
+					attributionControl: false
 				});
 
-				const tileLayer = leaflet
-					.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-						attribution:
-							'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-						maxZoom: 19,
-						className: 'map-tiles'
-					})
-					.addTo(map);
-
-				tileLayer.on('tileerror', () => {
-					tilesUnavailable = true;
-				});
-
-				const regionsToDisplay = selectedRegion ? [selectedRegion] : regions;
-				const regionData = await Promise.all(
-					regionsToDisplay.map(async (region) => ({
-						region,
-						geojson: await loadRegionGeoJson(region)
-					}))
+				map.addControl(
+					new maplibre.NavigationControl({
+						showCompass: false,
+						showZoom: true
+					}),
+					'top-left'
 				);
 
-				if (disposed) return;
-
-				const boundaries = regionData.map(({ region, geojson }) => {
-					let boundary;
-					boundary = leaflet.geoJSON(geojson, {
-						style: {
-							color: selectedRegion ? '#b45309' : '#78716c',
-							weight: selectedRegion ? 2 : 1.5,
-							opacity: 0.9,
-							fillColor: '#f59e0b',
-							fillOpacity: selectedRegion ? 0.2 : 0.12
-						},
-						onEachFeature(_feature, featureLayer) {
-							featureLayer.bindTooltip(region.name, { sticky: true });
-							featureLayer.on('mouseover', () => {
-								featureLayer.setStyle({ fillOpacity: 0.35, weight: 2 });
-							});
-							featureLayer.on('mouseout', () =>
-								boundary.resetStyle(featureLayer)
-							);
-							featureLayer.on('click', () => {
-								void goto(`/peta/${region.slug}`);
-							});
-						}
-					});
-					return boundary.addTo(map);
+				map.on('error', (event) => {
+					console.error('Peta interaktif gagal dimuat.', event.error);
+					if (!map.isStyleLoaded()) {
+						loadError =
+							'Peta tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
+						isLoading = false;
+					}
 				});
 
-				const bounds = leaflet.featureGroup(boundaries).getBounds();
-				if (!bounds.isValid())
-					throw new Error('Batas daerah tidak memiliki koordinat yang valid.');
+				map.on('load', () => {
+					void (async () => {
+						try {
+							const regionsToDisplay = selectedRegion
+								? [selectedRegion]
+								: regions;
+							const featureGroups = await Promise.all(
+								regionsToDisplay.map((region) => loadRegionGeoJson(region))
+							);
+							if (disposed) return;
 
-				map.fitBounds(bounds, {
-					padding: [24, 24],
-					maxZoom: selectedRegion ? 12 : 8
+							const features = featureGroups.flat();
+							if (features.length === 0) {
+								throw new Error('Batas daerah tidak memiliki geometri.');
+							}
+
+							map.addSource('regions', {
+								type: 'geojson',
+								data: { type: 'FeatureCollection', features }
+							});
+							map.addLayer({
+								id: 'region-fill',
+								type: 'fill',
+								source: 'regions',
+								paint: {
+									'fill-color': regionColorExpression,
+									'fill-opacity': selectedRegion ? 0.65 : 0.72
+								}
+							});
+
+							map.addLayer({
+								id: 'region-outline',
+								type: 'line',
+								source: 'regions',
+								paint: {
+									'line-color': selectedRegion ? '#a16207' : '#705a3a',
+									'line-width': selectedRegion ? 2 : 1.4,
+									'line-opacity': 0.9
+								}
+							});
+
+							if (!selectedRegion) {
+								map.on('click', 'region-fill', (event) => {
+									const slug = event.features?.[0]?.properties?.regionSlug;
+									if (slug) void goto(`/peta/${slug}`);
+								});
+								map.on('mouseenter', 'region-fill', () => {
+									map.getCanvas().style.cursor = 'pointer';
+								});
+								map.on('mouseleave', 'region-fill', () => {
+									map.getCanvas().style.cursor = '';
+								});
+							}
+
+							const bounds = new maplibre.LngLatBounds();
+							for (const feature of features) {
+								extendBounds(feature.geometry?.coordinates, bounds);
+							}
+							if (bounds.isEmpty()) {
+								throw new Error(
+									'Batas daerah tidak memiliki koordinat yang valid.'
+								);
+							}
+
+							map.fitBounds(bounds, {
+								padding: selectedRegion ? 42 : 20,
+								maxZoom: selectedRegion ? 13 : 7,
+								pitch: 20,
+								bearing: -8,
+								duration: 0
+							});
+
+							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
+						} catch (error) {
+							console.error('Batas wilayah gagal ditampilkan.', error);
+							loadError =
+								'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
+						} finally {
+							isLoading = false;
+						}
+					})();
 				});
 			} catch (error) {
-				console.error('Peta daerah gagal dimuat.', error);
+				console.error('Peta interaktif gagal diinisialisasi.', error);
 				loadError =
-					'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
-			} finally {
+					'Peta tidak dapat dibuka. Muat ulang halaman untuk mencoba lagi.';
 				isLoading = false;
 			}
 		}
@@ -143,35 +321,74 @@
 >
 	{#if isLoading}
 		<p
-			class="pointer-events-none absolute top-4 left-1/2 z-[1000] -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
+			class="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
 			role="status"
 		>
-			Memuat batas daerah…
+			Memuat peta daerah…
 		</p>
 	{/if}
 
 	{#if loadError}
 		<p
-			class="absolute top-4 right-4 left-4 z-[1000] rounded-md bg-white px-3 py-2 text-sm text-red-800 shadow-sm"
+			class="absolute top-4 right-4 left-4 z-10 rounded-md bg-white px-3 py-2 text-sm text-red-800 shadow-sm"
 			role="alert"
 		>
 			{loadError}
 		</p>
 	{/if}
-
-	{#if tilesUnavailable}
-		<p
-			class="absolute bottom-8 left-2 z-[1000] rounded bg-white/90 px-2 py-1 text-xs text-stone-600 shadow-sm"
-			role="status"
-		>
-			Peta dasar tidak tersedia. Periksa koneksi internet.
-		</p>
-	{/if}
 </div>
 
 <style>
-	:global(.map-tiles) {
-		filter: grayscale(1) brightness(1.1) contrast(0.75);
-		opacity: 0.8;
+	:global(.map-place-marker-anchor) {
+		display: grid;
+		width: 64px;
+		height: 68px;
+		place-items: center;
+	}
+
+	:global(.map-place-marker) {
+		display: grid;
+		width: 60px;
+		height: 64px;
+		padding: 0;
+		place-items: center;
+		border: 0;
+		background: transparent;
+		filter: drop-shadow(0 3px 4px rgb(41 37 36 / 40%));
+		cursor: pointer;
+		transition: transform 150ms ease-out;
+	}
+
+	:global(.map-place-marker:hover) {
+		transform: translateY(-2px) scale(1.05);
+	}
+
+	:global(.map-place-marker:active) {
+		transform: scale(0.96);
+	}
+
+	:global(.map-place-marker:focus-visible) {
+		border-radius: 8px;
+		outline: 3px solid #1c1917;
+		outline-offset: 3px;
+	}
+
+	:global(.map-place-marker img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		pointer-events: none;
+	}
+
+	:global(.map-place-description) {
+		margin: 0.35rem 0;
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+
+	:global(.map-place-source) {
+		margin: 0.4rem 0 0;
+		font-size: 0.75rem;
 	}
 </style>

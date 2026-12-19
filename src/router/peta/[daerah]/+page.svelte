@@ -12,7 +12,11 @@
 	<RegionHeader region={data.region} />
 	<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
 		{#key data.region.slug}
-			<RegionMap regions={[data.region]} selectedRegion={data.region} />
+			<RegionMap
+				regions={[data.region]}
+				selectedRegion={data.region}
+				places={data.places}
+			/>
 		{/key}
 		<SummaryCard region={data.region} />
 	</div>
