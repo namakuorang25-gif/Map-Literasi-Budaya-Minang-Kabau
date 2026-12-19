@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 function readInt(name, fallback) {
@@ -19,6 +18,7 @@ function readFloat(name, fallback) {
 
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL ?? "",
+  PIN_EDITOR_PASSWORD: process.env.PIN_EDITOR_PASSWORD ?? "",
   AI_PROVIDER: process.env.AI_PROVIDER ?? "gemini",
   AI_MODEL: process.env.AI_MODEL ?? "gemini-2.5-flash",
   AI_API_KEY: process.env.AI_API_KEY ?? "",
@@ -27,5 +27,5 @@ export const env = {
   RATE_LIMIT_MAX: readInt("RATE_LIMIT_MAX", 60),
   RATE_LIMIT_WINDOW_MS: readInt("RATE_LIMIT_WINDOW_MS", 60000),
   QUIZ_QUESTION_COUNT: readInt("QUIZ_QUESTION_COUNT", 5),
-  QUIZ_PASS_SCORE: readInt("QUIZ_PASS_SCORE", 80)
+  QUIZ_PASS_SCORE: readInt("QUIZ_PASS_SCORE", 80),
 };

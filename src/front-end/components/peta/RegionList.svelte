@@ -43,14 +43,14 @@
 </script>
 
 <ul
-	class="region-list flex h-full flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1"
+	class="region-list flex h-full flex-col overflow-y-auto overscroll-contain"
 >
 	{#each regions as region (region.slug)}
 		{@const logoUrl = getLogo(region.slug)}
-		<li class="shrink-0">
+		<li class="shrink-0 border-b border-amber-100 last:border-b-0">
 			<a
 				href={resolve(`/peta/${region.slug}`)}
-				class="group flex items-center gap-3 rounded-xl border border-amber-200/80 border-l-4 border-l-[#9B2C16] bg-white px-3.5 py-2.5 shadow-sm transition-all duration-200 hover:bg-amber-50/60 hover:shadow-md"
+				class="group flex items-center gap-3 bg-white px-3.5 py-2.5 transition-colors duration-200 hover:bg-amber-50/60 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-800"
 			>
 				{#if logoUrl}
 					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50/60 p-1">
@@ -62,11 +62,14 @@
 					</div>
 				{/if}
 
-				<div class="min-w-0 flex-1">
-					<p class="truncate text-sm font-semibold text-stone-900 group-hover:text-amber-900">
-						{region.name}
+				<p class="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 group-hover:text-amber-900">
+					{region.name}
+				</p>
+				<div class="min-w-0 max-w-[42%] text-right">
+					<p class="text-[0.65rem] font-semibold uppercase tracking-wide text-stone-500">
+						Kota
 					</p>
-					<p class="truncate text-xs text-stone-500">{region.capital}</p>
+					<p class="truncate text-xs text-stone-700">{region.capital}</p>
 				</div>
 			</a>
 		</li>

@@ -1,6 +1,5 @@
 <script>
 	import '../app.css';
-	import Navbar from '#lib/components/layout/Navbar.svelte';
 	import SplashScreen from '#lib/components/layout/SplashScreen.svelte';
 
 	let { children } = $props();
@@ -8,7 +7,6 @@
 
 <SplashScreen />
 <div class="map-app-shell min-h-screen bg-[#fcf9f2] text-stone-800">
-	<Navbar />
 	<main class="map-app-main mx-auto max-w-6xl px-4 py-8">
 		{@render children()}
 	</main>
@@ -38,7 +36,8 @@
 		max-width: none;
 		margin-inline: 0;
 		overflow: hidden;
-		padding-block: 0.75rem;
+		padding-top: 0.75rem;
+		padding-bottom: 0.75rem;
 		padding-inline: 0;
 	}
 </style>

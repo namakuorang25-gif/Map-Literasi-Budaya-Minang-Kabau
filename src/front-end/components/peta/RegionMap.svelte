@@ -5,18 +5,37 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-	let { regions = [], selectedRegion = null, places = [] } = $props();
+	let {
+		regions = [],
+		selectedRegion = null,
+		places = [],
+		pins = null,
+		editMode = false,
+		pinPlacementMode = false,
+		onPlaceSelect = () => {},
+		onMapPointSelect = () => {},
+		onPinSelect = () => {},
+		onPinMove = async () => {}
+	} = $props();
 	let mapElement;
-	let mapInstance;
 	let loadError = $state('');
+	let pinLoadError = $state('');
 	let isLoading = $state(true);
-	let zoomPercent = $state(100);
-	let zoomReady = $state(false);
 	let baseZoom = 6;
+	let loadedPins = $state([]);
+	let activeMap;
+	let activeMaplibre;
+	let mapReady = false;
+	let markerInstances = [];
+	let visiblePins = $derived(
+		(pins ?? loadedPins).filter(
+			(pin) => !selectedRegion || pin.regionSlug === selectedRegion.slug
+		)
+	);
+	let mapPlaces = $derived([...places, ...visiblePins]);
 
 	const MIN_ZOOM_PERCENT = 50;
 	const MAX_ZOOM_PERCENT = 300;
-	const ZOOM_STEP_PERCENT = 25;
 
 	const REGION_COLORS = {
 		agam: '#d8a85f',
@@ -102,40 +121,6 @@
 		for (const coordinate of coordinates) extendBounds(coordinate, bounds);
 	}
 
-	function createPopupContent(place) {
-		const container = document.createElement('div');
-		const title = document.createElement('strong');
-		title.textContent = place.name;
-		container.append(title);
-
-		const description = document.createElement('p');
-		description.className = 'map-place-description';
-		description.textContent = place.summary ?? place.description ?? '';
-		container.append(description);
-
-		const detailsLink = document.createElement('a');
-		detailsLink.href = resolve('/peta/[daerah]/[tempat]', {
-			daerah: place.regionSlug,
-			tempat: place.slug
-		});
-		detailsLink.textContent = 'Lihat informasi tempat';
-		container.append(detailsLink);
-
-		if (place.coordinateSource) {
-			const source = document.createElement('p');
-			source.className = 'map-place-source';
-			const link = document.createElement('a');
-			link.href = place.coordinateSource;
-			link.target = '_blank';
-			link.rel = 'noreferrer';
-			link.textContent = 'Sumber koordinat: OpenStreetMap';
-			source.append(link);
-			container.append(source);
-		}
-
-		return container;
-	}
-
 	const MARKER_STYLES = {
 		hospital: { color: '#dc2626', icon: 'cross' },
 		'rumah-sakit': { color: '#dc2626', icon: 'cross' },
@@ -144,6 +129,7 @@
 		masjid: { color: '#059669', icon: 'mosque' },
 		wisata: { color: '#059669', icon: 'camera' },
 		budaya: { color: '#7c3aed', icon: 'museum' },
+		museum: { color: '#7c3aed', icon: 'museum' },
 		kuliner: { color: '#ea580c', icon: 'fork' },
 		sejarah: { color: '#b91c1c', icon: 'museum' },
 		arsitektur: { color: '#2563eb', icon: 'museum' },
@@ -201,28 +187,10 @@
 		return svg;
 	}
 
-	function updateZoomPercent() {
-		if (!mapInstance || !zoomReady) return;
-
-		const percent = 100 * 2 ** (mapInstance.getZoom() - baseZoom);
-		zoomPercent = Math.max(
-			MIN_ZOOM_PERCENT,
-			Math.min(MAX_ZOOM_PERCENT, Math.round(percent))
-		);
-	}
-
-	function changeZoom(delta) {
-		if (!mapInstance || !zoomReady) return;
-
-		const nextPercent = Math.max(
-			MIN_ZOOM_PERCENT,
-			Math.min(MAX_ZOOM_PERCENT, zoomPercent + delta)
-		);
-		zoomPercent = nextPercent;
-		mapInstance.jumpTo({ zoom: baseZoom + Math.log2(nextPercent / 100) });
-	}
-
 	function addPlaceMarkers(map, maplibre, mapPlaces) {
+		for (const { marker } of markerInstances) marker.remove();
+		markerInstances = [];
+
 		for (const place of mapPlaces) {
 			const latitude = Number(place.latitude);
 			const longitude = Number(place.longitude);
@@ -233,27 +201,84 @@
 
 			const button = document.createElement('button');
 			button.type = 'button';
-			button.className = 'map-place-marker';
+			button.className = `map-place-marker${place.editorManaged ? ' is-editable' : ''}`;
 			button.setAttribute('aria-label', `Informasi tentang ${place.name}`);
 			button.title = place.name;
 			button.append(createMarkerSvg(getMarkerStyle(place)));
+			button.addEventListener('click', () => {
+				if (place.editorManaged && editMode) onPinSelect(place);
+				else onPlaceSelect(place);
+			});
 			markerElement.append(button);
 
-			const popup = new maplibre.Popup({
-				offset: 28,
-				closeButton: true
-			}).setDOMContent(createPopupContent(place));
-
-			new maplibre.Marker({ element: markerElement, anchor: 'bottom' })
+			const marker = new maplibre.Marker({
+				element: markerElement,
+				anchor: 'bottom',
+				draggable: Boolean(place.editorManaged && editMode)
+			})
 				.setLngLat([longitude, latitude])
-				.setPopup(popup)
 				.addTo(map);
+
+			if (place.editorManaged) {
+				marker.on('dragend', async () => {
+					const position = marker.getLngLat();
+					try {
+						await onPinMove(place, position.lat, position.lng);
+					} catch (error) {
+						console.error('Perubahan lokasi pin gagal disimpan.', error);
+						marker.setLngLat([longitude, latitude]);
+					}
+				});
+			}
+
+			markerInstances.push({ marker, editorManaged: Boolean(place.editorManaged) });
 		}
 	}
+
+	$effect(() => {
+		const canEdit = editMode;
+		for (const { marker, editorManaged } of markerInstances) {
+			marker.setDraggable(canEdit && editorManaged);
+		}
+	});
+
+	$effect(() => {
+		const currentMap = activeMap;
+		const currentMaplibre = activeMaplibre;
+		const currentPlaces = mapPlaces;
+		if (currentMap && currentMaplibre && mapReady) {
+			addPlaceMarkers(currentMap, currentMaplibre, currentPlaces);
+		}
+	});
+
+	$effect(() => {
+		if (!activeMap || !mapElement) return;
+		mapElement.style.cursor =
+			editMode && pinPlacementMode ? 'crosshair' : '';
+	});
 
 	onMount(() => {
 		let map;
 		let disposed = false;
+
+		async function loadPublicPins() {
+			if (pins !== null) return;
+			try {
+				const response = await fetch('/api/peta/pins');
+				const payload = await response.json();
+				if (!response.ok) {
+					throw new Error(
+						payload?.error?.message ?? 'Pin peta tidak dapat dimuat.'
+					);
+				}
+				if (!disposed) loadedPins = payload.pins;
+			} catch (error) {
+				if (disposed) return;
+				console.error('Pin peta gagal dimuat.', error);
+				pinLoadError =
+					error instanceof Error ? error.message : 'Pin peta tidak dapat dimuat.';
+			}
+		}
 
 		async function initializeMap() {
 			try {
@@ -288,6 +313,8 @@
 					scrollZoom: false,
 					attributionControl: false
 				});
+				activeMap = map;
+				activeMaplibre = maplibre;
 
 				map.on('error', (event) => {
 					if (disposed) return;
@@ -341,16 +368,32 @@
 								}
 							});
 
+							map.on('click', (event) => {
+								const regionFeature = map.queryRenderedFeatures(event.point, {
+									layers: ['region-fill']
+								})[0];
+								const slug = regionFeature?.properties?.regionSlug;
+								if (editMode) {
+									if (pinPlacementMode) {
+										onMapPointSelect({
+											latitude: event.lngLat.lat,
+											longitude: event.lngLat.lng,
+											regionSlug: slug ?? ''
+										});
+									}
+									return;
+								}
+
+								if (!selectedRegion && slug) {
+									void goto(resolve('/peta/[daerah]', { daerah: slug }));
+								}
+							});
 							if (!selectedRegion) {
-								map.on('click', 'region-fill', (event) => {
-									const slug = event.features?.[0]?.properties?.regionSlug;
-									if (slug) void goto(resolve('/peta/[daerah]', { daerah: slug }));
-								});
 								map.on('mouseenter', 'region-fill', () => {
-									map.getCanvas().style.cursor = 'pointer';
+									if (!editMode) map.getCanvas().style.cursor = 'pointer';
 								});
 								map.on('mouseleave', 'region-fill', () => {
-									map.getCanvas().style.cursor = '';
+									if (!pinPlacementMode) map.getCanvas().style.cursor = '';
 								});
 							}
 
@@ -378,12 +421,8 @@
 								Math.max(0, baseZoom + Math.log2(MIN_ZOOM_PERCENT / 100))
 							);
 							map.setMaxZoom(baseZoom + Math.log2(MAX_ZOOM_PERCENT / 100));
-							zoomPercent = 100;
-							zoomReady = true;
-							mapInstance = map;
-							map.on('zoomend', updateZoomPercent);
-
-							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
+							mapReady = true;
+							addPlaceMarkers(map, maplibre, mapPlaces);
 						} catch (error) {
 							if (disposed) return;
 							console.error('Batas wilayah gagal ditampilkan.', error);
@@ -404,12 +443,14 @@
 		}
 
 		void initializeMap();
+		void loadPublicPins();
 
 		return () => {
 			disposed = true;
+			mapReady = false;
+			activeMap = undefined;
+			activeMaplibre = undefined;
 			map?.remove();
-			mapInstance = undefined;
-			zoomReady = false;
 		};
 	});
 </script>
@@ -426,38 +467,6 @@
 		? `Peta ${selectedRegion.name}`
 		: 'Peta interaktif Sumatera Barat'}
 >
-	<div
-		class="absolute top-4 left-4 z-10 inline-flex items-center rounded-lg border border-stone-200 bg-white/95 p-1 shadow-md backdrop-blur-sm"
-		role="group"
-		aria-label="Kontrol skala peta"
-	>
-		<button
-			type="button"
-			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
-			aria-label="Perkecil peta"
-			onclick={() => changeZoom(-ZOOM_STEP_PERCENT)}
-			disabled={!zoomReady || zoomPercent <= MIN_ZOOM_PERCENT}
-		>
-			−
-		</button>
-		<output
-			class="min-w-14 px-1 text-center text-sm font-semibold tabular-nums text-stone-800"
-			aria-live="polite"
-			aria-label="Skala peta"
-		>
-			{zoomPercent}%
-		</output>
-		<button
-			type="button"
-			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
-			aria-label="Perbesar peta"
-			onclick={() => changeZoom(ZOOM_STEP_PERCENT)}
-			disabled={!zoomReady || zoomPercent >= MAX_ZOOM_PERCENT}
-		>
-			+
-		</button>
-	</div>
-
 	{#if isLoading}
 		<p
 			class="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
@@ -473,6 +482,14 @@
 			role="alert"
 		>
 			{loadError}
+		</p>
+	{/if}
+	{#if pinLoadError}
+		<p
+			class="absolute right-4 bottom-4 left-4 z-10 rounded-md bg-white px-3 py-2 text-sm text-red-800 shadow-sm"
+			role="alert"
+		>
+			Pin tersimpan belum dapat dimuat: {pinLoadError}
 		</p>
 	{/if}
 </div>
@@ -507,6 +524,14 @@
 		transform: translateY(-2px) scale(1.05);
 	}
 
+	:global(.map-place-marker.is-editable) {
+		cursor: grab;
+	}
+
+	:global(.map-place-marker.is-editable:active) {
+		cursor: grabbing;
+	}
+
 	:global(.map-place-marker:active) {
 		transform: scale(0.96);
 	}
@@ -525,14 +550,4 @@
 		pointer-events: none;
 	}
 
-	:global(.map-place-description) {
-		margin: 0.35rem 0;
-		font-size: 0.85rem;
-		line-height: 1.4;
-	}
-
-	:global(.map-place-source) {
-		margin: 0.4rem 0 0;
-		font-size: 0.75rem;
-	}
 </style>

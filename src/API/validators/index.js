@@ -33,14 +33,6 @@ export function validateChatBody(body) {
   };
 }
 
-export function validateRouteBody(body) {
-  return {
-    durationDays: Number(body?.durationDays) || 1,
-    interests: Array.isArray(body?.interests) ? body.interests : [],
-    startRegion: optionalString(body?.startRegion),
-  };
-}
-
 export function validateQuizBody(body) {
   return {
     regionSlug: requireString(body?.regionSlug, "regionSlug"),

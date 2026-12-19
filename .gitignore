@@ -9,6 +9,9 @@ dist/
 .env.*
 !.env.example
 
+# Local pin-editor media/data; application source stays tracked
+/static/uploads/map-pins/
+
 # Logs & OS files
 *.log
 .DS_Store
