@@ -44,6 +44,9 @@
 </script>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> bef749b (Merapikan keseluruhan dan menghilangkan mvp tidak diperlukan (gagal))
 <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 	{#each regions as region (region.slug)}
 		{@const logoUrl = getLogo(region.slug)}
@@ -56,6 +59,7 @@
 				{#if logoUrl}
 					<div
 						class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-amber-50/60 p-1"
+<<<<<<< HEAD
 					>
 						<img
 							src={logoUrl}
@@ -118,3 +122,25 @@
 	</nav>
 </div>
 >>>>>>> b911b14 (Mempebarui map part 2.5)
+=======
+					>
+						<img
+							src={logoUrl}
+							alt="Logo {region.name}"
+							class="h-full w-full object-contain"
+						/>
+					</div>
+				{/if}
+
+				<!-- Teks Nama Kabupaten & Ibu Kota di Sebelah Kanan -->
+				<div class="min-w-0">
+					<p class="truncate font-semibold text-stone-900 group-hover:text-amber-900">
+						{region.name}
+					</p>
+					<p class="truncate text-xs text-stone-500">{region.capital}</p>
+				</div>
+			</a>
+		</li>
+	{/each}
+</ul>
+>>>>>>> bef749b (Merapikan keseluruhan dan menghilangkan mvp tidak diperlukan (gagal))
