@@ -1,5 +1,5 @@
-import { appConfig } from '../../configurate/app.js';
-import { AppError } from '../errors.js';
+import { appConfig } from "../../configurate/app.js";
+import { AppError } from "../errors.js";
 
 /**
  * Rate limiter in-memory sederhana.
@@ -9,17 +9,21 @@ import { AppError } from '../errors.js';
 const buckets = new Map();
 
 export function checkRateLimit(key) {
-	const now = Date.now();
-	const { max, windowMs } = appConfig.rateLimit;
-	const entry = buckets.get(key);
+  const now = Date.now();
+  const { max, windowMs } = appConfig.rateLimit;
+  const entry = buckets.get(key);
 
-	if (!entry || now > entry.resetAt) {
-		buckets.set(key, { count: 1, resetAt: now + windowMs });
-		return;
-	}
+  if (!entry || now > entry.resetAt) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
 
-	entry.count += 1;
-	if (entry.count > max) {
-		throw new AppError('Terlalu banyak permintaan. Coba lagi sebentar.', 429, 'RATE_LIMITED');
-	}
+  entry.count += 1;
+  if (entry.count > max) {
+    throw new AppError(
+      "Terlalu banyak permintaan. Coba lagi sebentar.",
+      429,
+      "RATE_LIMITED",
+    );
+  }
 }

@@ -1,15 +1,36 @@
-import prettier from 'eslint-config-prettier';
-import svelte from 'eslint-plugin-svelte';
+import svelte from "eslint-plugin-svelte";
+import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default [
-	{
-		ignores: ['build/**', 'node_modules/**', '.svelte-kit/**', 'static/**']
-	},
-	...svelte.configs['flat/recommended'],
-	{
-		rules: {
-			'svelte/no-navigation-without-resolve': 'off'
-		}
-	},
-	prettier
+  {
+    ignores: [
+      "node_modules/**",
+      ".svelte-kit/**",
+      "build/**",
+      "dist/**",
+      "coverage/**",
+      "static/**",
+    ],
+  },
+
+  ...svelte.configs["flat/recommended"],
+
+  {
+    rules: {
+      "svelte/no-navigation-without-resolve": "off",
+    },
+  },
+
+  {
+    files: ["src/**/*.js", "scripts/**/*.js", "test-*.js"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+    },
+    rules: {
+      "no-unused-vars": "warn",
+    },
+  },
+
+  eslintConfigPrettier,
 ];
