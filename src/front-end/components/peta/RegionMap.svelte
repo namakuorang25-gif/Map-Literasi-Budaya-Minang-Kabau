@@ -14,7 +14,7 @@
 	let baseZoom = 6;
 
 	const MIN_ZOOM_PERCENT = 50;
-	const MAX_ZOOM_PERCENT = 200;
+	const MAX_ZOOM_PERCENT = 300;
 	const ZOOM_STEP_PERCENT = 25;
 
 	const REGION_COLORS = {
@@ -364,9 +364,12 @@
 								duration: 0
 							});
 
+							map.jumpTo({ zoom: map.getZoom() + 1 });
 							baseZoom = map.getZoom();
-							map.setMinZoom(Math.max(0, baseZoom - 1));
-							map.setMaxZoom(baseZoom + 1);
+							map.setMinZoom(
+								Math.max(0, baseZoom + Math.log2(MIN_ZOOM_PERCENT / 100))
+							);
+							map.setMaxZoom(baseZoom + Math.log2(MAX_ZOOM_PERCENT / 100));
 							zoomPercent = 100;
 							zoomReady = true;
 							mapInstance = map;
