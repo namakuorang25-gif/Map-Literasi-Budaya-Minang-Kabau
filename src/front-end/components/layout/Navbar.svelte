@@ -31,7 +31,7 @@
 					class="overflow-hidden rounded-xl border-2 border-[#D97706]/80 bg-[#FFF8EB] p-0.5 shadow-sm transition group-hover:scale-105"
 				>
 					<img
-						src="/icons3d/rumah-gadang-marker.png"
+						src="/logo/ikon-peta-minangkabau.png"
 						alt=""
 						class="h-10 w-10 rounded-lg object-contain"
 					/>
