@@ -2,36 +2,32 @@
 
 Website literasi budaya Sumatera Barat dengan peta, informasi daerah, dan kuis.
 
-## Menjalankan aplikasi dan database
-
-1. Salin `.env.example` menjadi `.env`. Sesuaikan kredensial database dan API AI bila
-   diperlukan.
-2. Pastikan Docker Desktop berjalan, lalu jalankan:
-
-   ```sh
-   docker compose up --build
-   ```
-
-Compose menjalankan MariaDB pada port `3307` dan mengimpor data kota serta skema pin
-peta saat volume database pertama kali dibuat. Aplikasi di dalam Docker menggunakan
-host database `db`; untuk menjalankan aplikasi langsung di komputer, `DATABASE_URL`
-di `.env` memakai host `127.0.0.1:3307`. Jangan ubah nama database `sumbar_kota`
-tanpa menyesuaikan skrip skema.
-
-File SQL dan cara impor manual tersedia di
-[`src/database/database_sumbar/README.md`](./src/database/database_sumbar/README.md).
-
 ## Editor pin peta
 
-Pin yang dibuat melalui editor disimpan di MySQL/MariaDB dan tampil untuk semua
-pengunjung. Atur `PIN_EDITOR_PASSWORD` dengan kata sandi acak minimal 32 karakter
-sebelum mengaktifkan editor; jangan masukkan kata sandi ke Git atau log.
+Pin yang dibuat melalui editor disimpan di MySQL dan tampil untuk semua pengunjung.
 
-Buka halaman peta, pilih **Kelola pin**, lalu masuk dengan kata sandi admin. Pilih
-**Tambah pin**, klik lokasi di peta, lengkapi nama, ikon kategori, dan kabupaten/kota,
-kemudian simpan. Pin buatan dapat digeser langsung atau dihapus dari editor.
-Kategori pin mencakup wisata, sejarah, museum, masjid, kuliner, arsitektur, tradisi,
-pendidikan, dan kesehatan.
+1. Untuk penggunaan lokal dengan `npm run dev`, `PIN_EDITOR_PASSWORD` boleh
+   dikosongkan. Editor tanpa sandi hanya diizinkan dari localhost selama mode
+   development. Sebelum deployment, isi `DATABASE_URL` dan `PIN_EDITOR_PASSWORD`
+   dengan kata sandi acak yang panjang (minimal 32 karakter); jangan masukkan nilainya
+   ke Git.
+2. Salin `.env.example` menjadi `.env`, lalu jalankan MySQL lokal dari
+   `docker-compose.yml` dengan `docker compose up -d --wait db`. Migrasikan skema
+   dengan:
+
+   ```sh
+   DATABASE_URL=mysql://literasi:literasi@127.0.0.1:3306/literasi_minang npm run db:migrate
+   ```
+
+   Untuk `npm run dev`, gunakan host `127.0.0.1`; dalam container aplikasi, gunakan
+   host `db`. Ganti kredensial bawaan sebelum deployment publik.
+3. Buka halaman peta atau detail kabupaten/kota, tekan `Ctrl + '` untuk membuka
+   editor. Di development lokal editor dapat diaktifkan tanpa sandi; di deployment
+   produksi, masuk dengan kata sandi admin.
+4. Pilih **Tambah pin**, klik lokasi di peta, lengkapi nama, ikon kategori, dan
+   kabupaten/kota, kemudian simpan. Ikon mencakup wisata, sejarah, museum, masjid,
+   kuliner, arsitektur, tradisi, pendidikan, dan kesehatan. Pin buatan dapat digeser
+   langsung atau dihapus dari editor.
 
 Panel **Kelola pin** juga dapat dibuka atau ditutup dengan `Ctrl + '` (tombol tanda
 kutip). Header **Literasi Minang** beserta logo berada di atas daftar daerah dan

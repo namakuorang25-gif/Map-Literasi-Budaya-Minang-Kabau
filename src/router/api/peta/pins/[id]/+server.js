@@ -14,9 +14,9 @@ async function readJson(request) {
 	}
 }
 
-export async function PUT({ request, url, params }) {
+export async function PUT({ request, url, params, getClientAddress }) {
 	try {
-		requirePinEditor(request, url);
+		requirePinEditor(request, url, getClientAddress());
 		const pin = await mapPinService.update(params.id, await readJson(request));
 		return Response.json({ pin });
 	} catch (error) {
@@ -24,9 +24,9 @@ export async function PUT({ request, url, params }) {
 	}
 }
 
-export async function DELETE({ request, url, params }) {
+export async function DELETE({ request, url, params, getClientAddress }) {
 	try {
-		requirePinEditor(request, url);
+		requirePinEditor(request, url, getClientAddress());
 		await mapPinService.delete(params.id);
 		return new Response(null, { status: 204 });
 	} catch (error) {

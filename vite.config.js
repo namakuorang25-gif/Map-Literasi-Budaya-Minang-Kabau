@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 /**
  * Catatan SvelteKit 3:
@@ -11,14 +11,21 @@ import { defineConfig } from 'vite';
  * - Opsi `files.lib` dan alias `$lib` sudah dihapus; gunakan subpath import `#lib/*`
  *   yang dikonfigurasi di `package.json` (`"imports"`).
  */
-export default defineConfig({
-	plugins: [
-		tailwindcss(),
-		sveltekit({
-			adapter: adapter(),
-			files: {
-				routes: 'src/router'
-			}
-		})
-	]
+export default defineConfig(({ mode }) => {
+	const fileEnv = loadEnv(mode, process.cwd(), '');
+	for (const [key, value] of Object.entries(fileEnv)) {
+		if (process.env[key] === undefined) process.env[key] = value;
+	}
+
+	return {
+		plugins: [
+			tailwindcss(),
+			sveltekit({
+				adapter: adapter(),
+				files: {
+					routes: 'src/router'
+				}
+			})
+		]
+	};
 });

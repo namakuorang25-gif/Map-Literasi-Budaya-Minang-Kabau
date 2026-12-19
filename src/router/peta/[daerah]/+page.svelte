@@ -1,23 +1,47 @@
 <script>
 	import { resolve } from '$app/paths';
 	import RegionHeader from '#lib/components/daerah/RegionHeader.svelte';
-	import SummaryCard from '#lib/components/daerah/SummaryCard.svelte';
 	import CategoryFilter from '#lib/components/daerah/CategoryFilter.svelte';
 	import PlaceCard from '#lib/components/daerah/PlaceCard.svelte';
-	import RegionMap from '#lib/components/peta/RegionMap.svelte';
+	import RegionPinMap from '#lib/components/peta/RegionPinMap.svelte';
+	import RegionChat from '#lib/components/ai/RegionChat.svelte';
 
 	let { data } = $props();
 	let selectedPlace = $state(null);
+	let selectedCategory = $state(null);
+	let initializedRegion;
+	let filteredPlaces = $derived(
+		selectedCategory
+			? data.places.filter((place) => place.categorySlug === selectedCategory)
+			: data.places
+	);
+
+	$effect(() => {
+		if (initializedRegion !== data.region.slug) {
+			initializedRegion = data.region.slug;
+			selectedCategory = data.activeCategory ?? null;
+			selectedPlace = null;
+		}
+	});
+
+	function selectCategory(category) {
+		selectedCategory = category;
+		selectedPlace = null;
+	}
 </script>
 
 <div class="space-y-6">
 	<RegionHeader region={data.region} />
-	<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+	<div
+		class={selectedPlace
+			? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]'
+			: 'grid grid-cols-1 gap-4'}
+	>
 		{#key data.region.slug}
-			<RegionMap
-				regions={[data.region]}
-				selectedRegion={data.region}
-				places={data.places}
+			<RegionPinMap
+				region={data.region}
+				places={filteredPlaces}
+				passwordRequired={data.pinEditorPasswordRequired}
 				onPlaceSelect={(place) => (selectedPlace = place)}
 			/>
 		{/key}
@@ -98,14 +122,32 @@
 					</div>
 				</div>
 			</aside>
-		{:else}
-			<SummaryCard region={data.region} />
 		{/if}
 	</div>
-	<CategoryFilter active={data.activeCategory} />
-	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-		{#each data.places as place (place.slug)}
-			<PlaceCard {place} regionSlug={data.region.slug} />
-		{/each}
+	<div class="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-start">
+		<section class="min-w-0 space-y-4" aria-label="Informasi daerah">
+			<h2 class="text-xl font-bold text-[#3d0c08]">Informasi daerah</h2>
+			<CategoryFilter active={selectedCategory} onSelect={selectCategory} />
+			{#if filteredPlaces.length > 0}
+				<div class="grid gap-4 sm:grid-cols-2">
+					{#each filteredPlaces as place (place.slug)}
+						<PlaceCard {place} regionSlug={data.region.slug} />
+					{/each}
+				</div>
+			{:else}
+				<p class="rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-600">
+					Belum ada informasi untuk kategori ini. Pilih kategori lain atau tampilkan semua.
+				</p>
+			{/if}
+		</section>
+		<RegionChat region={data.region} />
+	</div>
+	<div>
+		<a
+			href={resolve('/peta')}
+			class="inline-flex min-h-10 items-center rounded-lg border border-[#d49a37]/60 bg-white px-4 py-2 text-sm font-semibold text-[#67140f] transition-colors hover:border-[#67140f] hover:bg-stone-50 active:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+		>
+			Kembali
+		</a>
 	</div>
 </div>
