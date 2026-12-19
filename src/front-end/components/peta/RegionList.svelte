@@ -2,14 +2,15 @@
 	import { resolve } from '$app/paths';
 	let { regions = [] } = $props();
 
-	// Mengambil gambar logo wilayah dari folder logo utama.
-	const logoModules = import.meta.glob('#lib/assets/logo/Logo*', {
+	// Mengambil semua gambar logo dari folder assets/logo/
+	// Jika folder assets ada di luar src/lib, sesuaikan path-nya (misal: '../../../assets/logo/*')
+	const logoModules = import.meta.glob('#lib/assets/logo/*', {
 		eager: true,
 		query: '?url',
 		import: 'default'
 	});
 
-	// Pemetaan slug daerah ke nama file logo di assets/logo.
+	// Pemetaan slug daerah ke nama file logo asli di folder assets/logo/
 	const fileBySlug = {
 		'agam': 'LogoKabupatenAgam.png',
 		'dharmasraya': 'LogoKabupatenDharmasraya.png',
@@ -42,51 +43,6 @@
 	}
 </script>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> bef749b (Merapikan keseluruhan dan menghilangkan mvp tidak diperlukan (gagal))
-<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-=======
-<ul
-	aria-label="Pilih kabupaten atau kota"
-	class="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain pr-2"
->
->>>>>>> 7492f17 (setengah jalan front end)
-	{#each regions as region (region.slug)}
-		{@const logoUrl = getLogo(region.slug)}
-		<li>
-			<a
-				href={resolve(`/peta/${region.slug}`)}
-				class="group flex items-center gap-3.5 rounded-xl border border-amber-200/80 border-l-4 border-l-[#9B2C16] bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-50/60 hover:shadow-md"
-			>
-				<!-- Logo Daerah di Sebelah Kiri -->
-				{#if logoUrl}
-					<div
-						class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-amber-50/60 p-1"
-<<<<<<< HEAD
-					>
-						<img
-							src={logoUrl}
-							alt="Logo {region.name}"
-							class="h-full w-full object-contain"
-						/>
-					</div>
-				{/if}
-
-				<!-- Teks Nama Kabupaten & Ibu Kota di Sebelah Kanan -->
-				<div class="min-w-0">
-					<p class="break-words text-sm font-semibold leading-snug text-stone-900 group-hover:text-amber-900">
-						{region.name}
-					</p>
-					<p class="break-words text-xs text-stone-500">{region.capital}</p>
-				</div>
-			</a>
-		</li>
-	{/each}
-</ul>
-=======
 <div class="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
 	<header class="flex items-center justify-between border-b border-stone-200 px-4 py-3">
 		<div>
@@ -127,26 +83,3 @@
 		</ul>
 	</nav>
 </div>
->>>>>>> b911b14 (Mempebarui map part 2.5)
-=======
-					>
-						<img
-							src={logoUrl}
-							alt="Logo {region.name}"
-							class="h-full w-full object-contain"
-						/>
-					</div>
-				{/if}
-
-				<!-- Teks Nama Kabupaten & Ibu Kota di Sebelah Kanan -->
-				<div class="min-w-0">
-					<p class="truncate font-semibold text-stone-900 group-hover:text-amber-900">
-						{region.name}
-					</p>
-					<p class="truncate text-xs text-stone-500">{region.capital}</p>
-				</div>
-			</a>
-		</li>
-	{/each}
-</ul>
->>>>>>> bef749b (Merapikan keseluruhan dan menghilangkan mvp tidak diperlukan (gagal))
