@@ -1,5 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -113,7 +114,10 @@
 		container.append(description);
 
 		const detailsLink = document.createElement('a');
-		detailsLink.href = `/peta/${place.regionSlug}/${place.slug}`;
+		detailsLink.href = resolve('/peta/[daerah]/[tempat]', {
+			daerah: place.regionSlug,
+			tempat: place.slug
+		});
 		detailsLink.textContent = 'Lihat informasi tempat';
 		container.append(detailsLink);
 
@@ -215,9 +219,7 @@
 			Math.min(MAX_ZOOM_PERCENT, zoomPercent + delta)
 		);
 		zoomPercent = nextPercent;
-		mapInstance.zoomTo(baseZoom + Math.log2(nextPercent / 100), {
-			duration: 180
-		});
+		mapInstance.jumpTo({ zoom: baseZoom + Math.log2(nextPercent / 100) });
 	}
 
 	function addPlaceMarkers(map, maplibre, mapPlaces) {
@@ -268,7 +270,10 @@
 							{
 								id: 'background',
 								type: 'background',
-								paint: { 'background-color': '#f5f5f4' }
+								paint: {
+									'background-color': '#f5f5f4',
+									'background-opacity': 0
+								}
 							}
 						]
 					},
@@ -277,6 +282,7 @@
 					pitch: 20,
 					bearing: -8,
 					maxPitch: 35,
+					dragPan: true,
 					dragRotate: false,
 					pitchWithRotate: false,
 					scrollZoom: false,
@@ -284,6 +290,7 @@
 				});
 
 				map.on('error', (event) => {
+					if (disposed) return;
 					console.error('Peta interaktif gagal dimuat.', event.error);
 					if (!map.isStyleLoaded()) {
 						loadError =
@@ -293,6 +300,7 @@
 				});
 
 				map.on('load', () => {
+					if (disposed) return;
 					void (async () => {
 						try {
 							const regionsToDisplay = selectedRegion
@@ -336,7 +344,7 @@
 							if (!selectedRegion) {
 								map.on('click', 'region-fill', (event) => {
 									const slug = event.features?.[0]?.properties?.regionSlug;
-									if (slug) void goto(`/peta/${slug}`);
+									if (slug) void goto(resolve('/peta/[daerah]', { daerah: slug }));
 								});
 								map.on('mouseenter', 'region-fill', () => {
 									map.getCanvas().style.cursor = 'pointer';
@@ -377,15 +385,17 @@
 
 							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
 						} catch (error) {
+							if (disposed) return;
 							console.error('Batas wilayah gagal ditampilkan.', error);
 							loadError =
 								'Batas peta daerah belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.';
 						} finally {
-							isLoading = false;
+							if (!disposed) isLoading = false;
 						}
 					})();
 				});
 			} catch (error) {
+				if (disposed) return;
 				console.error('Peta interaktif gagal diinisialisasi.', error);
 				loadError =
 					'Peta tidak dapat dibuka. Muat ulang halaman untuk mencoba lagi.';
@@ -406,7 +416,7 @@
 
 <div
 	bind:this={mapElement}
-	class={`relative min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 ${
+	class={`peta-map-canvas relative min-w-0 overflow-hidden rounded-xl bg-transparent ${
 		selectedRegion
 			? 'h-[24rem] sm:h-[30rem] lg:h-[34rem]'
 			: 'h-[32rem] sm:h-[36rem] lg:h-[calc(100vh-8rem)] lg:max-h-[52rem]'
@@ -468,6 +478,11 @@
 </div>
 
 <style>
+	:global(.peta-map-page .peta-map-canvas) {
+		height: 100%;
+		max-height: none;
+	}
+
 	:global(.map-place-marker-anchor) {
 		display: grid;
 		width: 64px;

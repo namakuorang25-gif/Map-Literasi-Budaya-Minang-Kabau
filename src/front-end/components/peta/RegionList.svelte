@@ -42,10 +42,12 @@
 	}
 </script>
 
-<ul class="flex flex-col gap-2.5">
+<ul
+	class="region-list flex h-full flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1"
+>
 	{#each regions as region (region.slug)}
 		{@const logoUrl = getLogo(region.slug)}
-		<li>
+		<li class="shrink-0">
 			<a
 				href={resolve(`/peta/${region.slug}`)}
 				class="group flex items-center gap-3 rounded-xl border border-amber-200/80 border-l-4 border-l-[#9B2C16] bg-white px-3.5 py-2.5 shadow-sm transition-all duration-200 hover:bg-amber-50/60 hover:shadow-md"
@@ -70,4 +72,14 @@
 		</li>
 	{/each}
 </ul>
+
+<style>
+	.region-list {
+		scrollbar-width: none;
+	}
+
+	.region-list::-webkit-scrollbar {
+		display: none;
+	}
+</style>
 

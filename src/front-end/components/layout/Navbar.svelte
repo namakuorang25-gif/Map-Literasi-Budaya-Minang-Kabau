@@ -28,9 +28,9 @@
 </script>
 
 <header class="sticky top-0 z-40 shadow-sm">
-	<nav aria-label="Navigasi utama" class="bg-[#FFFDF9]/95 backdrop-blur-md">
+	<nav aria-label="Navigasi utama" class="marawa-navbar">
 		<div
-			class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-4"
+			class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-4"
 		>
 			<a href={resolve('/peta')} class="group flex items-center gap-3">
 				<div
@@ -42,7 +42,7 @@
 						class="h-10 w-10 rounded-lg object-contain"
 					/>
 				</div>
-				<span class="whitespace-nowrap text-xl font-extrabold tracking-tight text-[#4A0E0E]">
+				<span class="whitespace-nowrap text-xl font-extrabold tracking-tight text-[#171717]">
 					Literasi Minang
 				</span>
 			</a>
