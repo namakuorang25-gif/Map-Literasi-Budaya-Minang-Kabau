@@ -60,6 +60,8 @@
     title="Paspor Budaya & Kuis"
     subtitle="Uji pengetahuanmu tentang adat, kuliner, dan sejarah di tiap daerah untuk mengumpulkan stempel paspor."
     stats={[{ value: String(data.regions.length), label: "Target Stempel" }]}
+    logoHref="/peta"
+    logoSrc="/logo/ikon-peta-minangkabau-transparent.png"
   />
   <PassportGrid
     regions={data.regions}

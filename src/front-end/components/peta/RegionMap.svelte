@@ -12,16 +12,12 @@
 		onPlaceSelect = () => {}
 	} = $props();
 	let mapElement;
-	let mapInstance;
 	let loadError = $state('');
 	let isLoading = $state(true);
-	let zoomPercent = $state(100);
-	let zoomReady = $state(false);
 	let baseZoom = 6;
 
 	const MIN_ZOOM_PERCENT = 50;
 	const MAX_ZOOM_PERCENT = 300;
-	const ZOOM_STEP_PERCENT = 25;
 
 	const REGION_COLORS = {
 		agam: '#d8a85f',
@@ -170,27 +166,6 @@
 		iconContainer.innerHTML = icons[style.icon] ?? icons.spark;
 		svg.append(iconContainer);
 		return svg;
-	}
-
-	function updateZoomPercent() {
-		if (!mapInstance || !zoomReady) return;
-
-		const percent = 100 * 2 ** (mapInstance.getZoom() - baseZoom);
-		zoomPercent = Math.max(
-			MIN_ZOOM_PERCENT,
-			Math.min(MAX_ZOOM_PERCENT, Math.round(percent))
-		);
-	}
-
-	function changeZoom(delta) {
-		if (!mapInstance || !zoomReady) return;
-
-		const nextPercent = Math.max(
-			MIN_ZOOM_PERCENT,
-			Math.min(MAX_ZOOM_PERCENT, zoomPercent + delta)
-		);
-		zoomPercent = nextPercent;
-		mapInstance.jumpTo({ zoom: baseZoom + Math.log2(nextPercent / 100) });
 	}
 
 	function addPlaceMarkers(map, mapPlaces) {
@@ -344,11 +319,6 @@
 								Math.max(0, baseZoom + Math.log2(MIN_ZOOM_PERCENT / 100))
 							);
 							map.setMaxZoom(baseZoom + Math.log2(MAX_ZOOM_PERCENT / 100));
-							zoomPercent = 100;
-							zoomReady = true;
-							mapInstance = map;
-							map.on('zoomend', updateZoomPercent);
-
 							if (selectedRegion) addPlaceMarkers(map, places);
 						} catch (error) {
 							if (disposed) return;
@@ -374,8 +344,6 @@
 		return () => {
 			disposed = true;
 			map?.remove();
-			mapInstance = undefined;
-			zoomReady = false;
 		};
 	});
 </script>
@@ -392,47 +360,6 @@
 		? `Peta ${selectedRegion.name}`
 		: 'Peta interaktif Sumatera Barat'}
 >
-	<a
-		href="https://www.openstreetmap.org/copyright"
-		target="_blank"
-		rel="noreferrer"
-		class="absolute right-2 bottom-2 z-10 rounded bg-white/90 px-1.5 py-1 text-[10px] text-stone-600 shadow-sm"
-	>
-		© OpenStreetMap contributors
-	</a>
-
-	<div
-		class="absolute top-4 left-4 z-10 inline-flex items-center rounded-lg border border-stone-200 bg-white/95 p-1 shadow-md backdrop-blur-sm"
-		role="group"
-		aria-label="Kontrol skala peta"
-	>
-		<button
-			type="button"
-			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
-			aria-label="Perkecil peta"
-			onclick={() => changeZoom(-ZOOM_STEP_PERCENT)}
-			disabled={!zoomReady || zoomPercent <= MIN_ZOOM_PERCENT}
-		>
-			−
-		</button>
-		<output
-			class="min-w-14 px-1 text-center text-sm font-semibold tabular-nums text-stone-800"
-			aria-live="polite"
-			aria-label="Skala peta"
-		>
-			{zoomPercent}%
-		</output>
-		<button
-			type="button"
-			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
-			aria-label="Perbesar peta"
-			onclick={() => changeZoom(ZOOM_STEP_PERCENT)}
-			disabled={!zoomReady || zoomPercent >= MAX_ZOOM_PERCENT}
-		>
-			+
-		</button>
-	</div>
-
 	{#if isLoading}
 		<p
 			class="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"

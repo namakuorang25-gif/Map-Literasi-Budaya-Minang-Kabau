@@ -1,9 +1,13 @@
 <script>
+	import { resolve } from '$app/paths';
+
 	let {
 		title = '',
 		subtitle = '',
 		badge = '',
-		stats = []
+		stats = [],
+		logoHref = '',
+		logoSrc = ''
 	} = $props();
 </script>
 
@@ -25,9 +29,20 @@
 	<!-- Isi Banner -->
 	<div class="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
 		<div>
-			<h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">
-				{title}
-			</h1>
+			<div class="flex items-center gap-3">
+				{#if logoHref && logoSrc}
+					<a
+						href={resolve(logoHref)}
+						aria-label="Kembali ke peta"
+						class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					>
+						<img src={logoSrc} alt="" class="h-12 w-12 object-contain sm:h-14 sm:w-14" />
+					</a>
+				{/if}
+				<h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">
+					{title}
+				</h1>
+			</div>
 			{#if subtitle}
 				<p class="mt-1.5 max-w-xl text-sm text-amber-50/90">
 					{subtitle}
