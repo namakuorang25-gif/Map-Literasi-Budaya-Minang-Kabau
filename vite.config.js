@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -10,7 +10,6 @@ import { defineConfig } from 'vite';
  * - Opsi `files.routes` masih berjalan tapi berstatus deprecated di SvelteKit 3.
  * - Opsi `files.lib` dan alias `$lib` sudah dihapus; gunakan subpath import `#lib/*`
  *   yang dikonfigurasi di `package.json` (`"imports"`).
- * - Untuk deploy Docker self-hosted, ganti `@sveltejs/adapter-auto` ke `@sveltejs/adapter-node`.
  */
 export default defineConfig({
 	plugins: [

@@ -1,17 +1,11 @@
 <script>
-	import AiBadge from '#lib/components/ai/AiBadge.svelte';
-	import ModeTabs from '#lib/components/ai/ModeTabs.svelte';
-
-	let { regionSlug } = $props();
-	let mode = $state('umum');
+	let { region } = $props();
 </script>
 
-<section class="rounded-xl border border-stone-200 bg-white p-4">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<AiBadge />
-		<ModeTabs bind:active={mode} />
-	</div>
-	<p class="mt-3 text-sm text-stone-600">
-		Ringkasan AI untuk <strong>{regionSlug}</strong> (mode: {mode}).
+<section class="rounded-xl border border-stone-200 bg-white p-5">
+	<h2 class="text-sm font-semibold text-amber-800">Informasi singkat</h2>
+	<p class="mt-3 text-base leading-7 text-stone-700">
+		Pusat pemerintahan {region.name} berada di
+		<strong>{region.capital}</strong>.
 	</p>
 </section>

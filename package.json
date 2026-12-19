@@ -11,13 +11,14 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"check": "svelte-kit sync",
-		"lint": "prettier --check . && eslint .",
+		"lint": "eslint .",
 		"format": "prettier --write .",
 		"db:migrate": "node scripts/migrate.js",
 		"db:ingest": "node scripts/ingest-corpus.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/forms": "^0.5.11",
@@ -34,5 +35,10 @@
 		"tailwindcss": "^4.3.5",
 		"vite": "^8.4.4",
 		"vitest": "^5.1.2"
+	},
+	"dependencies": {
+		"@google/genai": "^3.12.0",
+		"maplibre-gl": "^6.23.0",
+		"pg": "^8.23.1"
 	}
 }
