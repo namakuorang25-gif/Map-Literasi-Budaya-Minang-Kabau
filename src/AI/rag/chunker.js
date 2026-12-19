@@ -1,13 +1,3 @@
-/**
- * Potong teks korpus menjadi potongan kecil yang tumpang tindih (chunking).
- */
-export function chunkText(text, { chunkSize = 800, overlap = 120 } = {}) {
-	const cleaned = (text ?? '').trim();
-	if (!cleaned) return [];
-	const chunks = [];
-	const step = Math.max(1, chunkSize - overlap);
-	for (let i = 0; i < cleaned.length; i += step) {
-		chunks.push(cleaned.slice(i, i + chunkSize));
-	}
-	return chunks;
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:35f8696bad0c252bcb9839a23779a5f1b2d7fbb4d96950bd6ed69961517e8136
+size 411

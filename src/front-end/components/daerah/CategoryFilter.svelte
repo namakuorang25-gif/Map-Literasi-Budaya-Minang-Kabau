@@ -1,24 +1,3 @@
-<script>
-	import { resolve } from '$app/paths';
-	let { active = null } = $props();
-	const categories = [
-		{ slug: null, label: 'Semua' },
-		{ slug: 'sejarah', label: 'Sejarah' },
-		{ slug: 'arsitektur', label: 'Arsitektur' },
-		{ slug: 'kuliner', label: 'Kuliner' },
-		{ slug: 'tradisi', label: 'Tradisi' }
-	];
-</script>
-
-<div class="flex flex-wrap gap-2">
-	{#each categories as cat (cat.label)}
-		<a
-			href={resolve(cat.slug ? `?kategori=${cat.slug}` : '?')}
-			class={active === cat.slug
-				? 'rounded-full bg-amber-700 px-3 py-1 text-sm text-white'
-				: 'rounded-full border border-stone-300 bg-white px-3 py-1 text-sm text-stone-700'}
-		>
-			{cat.label}
-		</a>
-	{/each}
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:8b167393a89026201e32d351cad8d7240949ffaef9be60abe086b45317933ab4
+size 685

@@ -1,8 +1,3 @@
-export function formatCitations(chunks = []) {
-	return chunks.map((chunk, idx) => ({
-		index: idx + 1,
-		id: chunk.id,
-		title: chunk.title,
-		sourceUrl: chunk.source_url ?? chunk.sourceUrl ?? null
-	}));
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:c136fd9261929e9f99855606a8870c93cfc01e88afcd68c307046eba3c119e76
+size 206

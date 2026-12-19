@@ -1,10 +1,3 @@
-<script>
-	let { label = '', iconUrl = '' } = $props();
-</script>
-
-<span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs shadow">
-	{#if iconUrl}
-		<img src={iconUrl} alt={label} class="h-4 w-4 object-contain" />
-	{/if}
-	{label}
-</span>
+version https://git-lfs.github.com/spec/v1
+oid sha256:5f4890ccb78187be6157baf62ea63100e09965ff744a2fb15763e7ee35b2cb04
+size 265

@@ -1,11 +1,3 @@
-import { errorResponse } from '../errors.js';
-import { passportService } from '../services/passportService.js';
-
-export async function handleGetPaspor(locals) {
-	try {
-		const data = await passportService.getPassport(locals.visitorId);
-		return Response.json(data);
-	} catch (err) {
-		return errorResponse(err);
-	}
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:60c8fcb25a7214d89769ebdd2354f566a4dae3cf724e2b62d9dcd5e7bec352d3
+size 317

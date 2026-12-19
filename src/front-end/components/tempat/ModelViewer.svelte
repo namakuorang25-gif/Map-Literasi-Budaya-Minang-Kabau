@@ -1,7 +1,3 @@
-<script>
-	let { modelUrl = '', alt = '' } = $props();
-</script>
-
-<div class="rounded-xl border border-dashed border-stone-300 bg-stone-100 p-8 text-center text-sm text-stone-600">
-	Placeholder 3D <code>&lt;model-viewer&gt;</code> untuk {alt || modelUrl}
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:6ada06ec6fb369dbe4d86e341b9b1503df36fb7fc7911077b007bf43a113e384
+size 261

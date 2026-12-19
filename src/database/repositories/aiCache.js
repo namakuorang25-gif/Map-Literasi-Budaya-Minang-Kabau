@@ -1,11 +1,3 @@
-import { store } from './store.js';
-
-export const aiCacheRepo = {
-	async get(key) {
-		return store.aiCache.get(key) ?? null;
-	},
-	async set(key, value) {
-		store.aiCache.set(key, value);
-		return value;
-	}
-};
+version https://git-lfs.github.com/spec/v1
+oid sha256:be07d7501719fd6e2bb6b6960fa1c58b39c816a2906a2a6ad005d6a89ba9d8b5
+size 209

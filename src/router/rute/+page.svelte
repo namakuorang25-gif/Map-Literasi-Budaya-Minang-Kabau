@@ -1,15 +1,3 @@
-<script>
-	import RouteForm from '#lib/components/rute/RouteForm.svelte';
-	import RouteMap from '#lib/components/rute/RouteMap.svelte';
-	import PageBanner from '#lib/components/layout/PageBanner.svelte';
-</script>
-
-<div class="space-y-6">
-	<PageBanner
-		title="Susun Rute Budaya"
-		subtitle="Rencanakan perjalanan eksplorasi budaya dan sejarah Minangkabau sesuai durasi yang kamu inginkan."
-		badge="Rekomendasi rute berbantuan AI"
-	/>
-	<RouteForm />
-	<RouteMap />
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:8f5fb5a91f1c6a41f4398a488818e02f86a50356d2544a1da75bfa7fca0d2093
+size 470

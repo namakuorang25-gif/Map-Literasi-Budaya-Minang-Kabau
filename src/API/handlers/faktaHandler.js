@@ -1,11 +1,3 @@
-import { factsRepo } from '../../database/repositories/facts.js';
-import { errorResponse } from '../errors.js';
-
-export async function handleGetFakta() {
-	try {
-		const fact = await factsRepo.getRandom();
-		return Response.json(fact);
-	} catch (err) {
-		return errorResponse(err);
-	}
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:75b94958a71b31aed31dc4d54cd4094c364a244ffe76a4de5eeb6774c04ce2ea
+size 286

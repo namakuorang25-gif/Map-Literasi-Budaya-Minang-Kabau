@@ -1,11 +1,3 @@
-import { error } from '@sveltejs/kit';
-import { regionService } from '../../../API/services/regionService.js';
-
-export async function load({ params, url }) {
-	const category = url.searchParams.get('kategori');
-	const detail = await regionService.getRegionDetail(params.daerah, category);
-	if (!detail) {
-		error(404, 'Daerah tidak ditemukan.');
-	}
-	return { ...detail, activeCategory: category };
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:22484e496845ca8f0af308bb6e8ed7c68670a7727af1d33fd30c68b1abae28c0
+size 399

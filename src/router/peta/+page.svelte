@@ -1,21 +1,3 @@
-<script>
-	import RegionMap from '#lib/components/peta/RegionMap.svelte';
-	import RegionList from '#lib/components/peta/RegionList.svelte';
-
-	let { data } = $props();
-</script>
-
-<div
-	class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6"
->
-	<aside
-		class="h-[22rem] min-w-0 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:max-h-[52rem] lg:min-h-[32rem]"
-		aria-label="Daftar kabupaten dan kota"
-	>
-		<RegionList regions={data.regions} />
-	</aside>
-
-	<section class="min-w-0" aria-label="Peta interaktif Sumatera Barat">
-		<RegionMap regions={data.regions} />
-	</section>
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:e77af46e5510e0c98bd7daa3e5214129739b5cb02399635cbe2338ffd3a58acd
+size 606

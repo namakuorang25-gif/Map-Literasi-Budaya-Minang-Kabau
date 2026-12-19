@@ -1,10 +1,3 @@
-<script>
-	import { resolve } from '$app/paths';
-	let { region } = $props();
-</script>
-
-<header class="border-b border-stone-200 pb-4">
-	<a href={resolve('/peta')} class="text-sm text-amber-700 hover:underline">&larr; Semua Daerah</a>
-
-	<h1 class="mt-2 text-2xl font-bold text-stone-900">{region.name}</h1>
-</header>
+version https://git-lfs.github.com/spec/v1
+oid sha256:02daff7ac0318720fdc63e655d8547dfaf6a2028603ddf2c728304129cdb71a3
+size 316

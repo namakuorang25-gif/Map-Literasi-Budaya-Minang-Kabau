@@ -1,15 +1,3 @@
-<script>
-	import '../app.css';
-	import Navbar from '#lib/components/layout/Navbar.svelte';
-	import SplashScreen from '#lib/components/layout/SplashScreen.svelte';
-
-	let { children } = $props();
-</script>
-
-<SplashScreen />
-<div class="min-h-screen bg-songket-pattern text-stone-800">
-	<Navbar />
-	<main class="mx-auto max-w-6xl px-4 py-8">
-		{@render children()}
-	</main>
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:37aeffd5ef602a3b668997f14229666a138b2efcecf8a465773f7a90f083d463
+size 378

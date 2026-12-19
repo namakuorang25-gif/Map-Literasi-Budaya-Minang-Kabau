@@ -1,11 +1,3 @@
-<script>
-	let { region } = $props();
-</script>
-
-<section class="rounded-xl border border-stone-200 bg-white p-5">
-	<h2 class="text-sm font-semibold text-amber-800">Informasi singkat</h2>
-	<p class="mt-3 text-base leading-7 text-stone-700">
-		Pusat pemerintahan {region.name} berada di
-		<strong>{region.capital}</strong>.
-	</p>
-</section>
+version https://git-lfs.github.com/spec/v1
+oid sha256:3082b93f02faa9aff35689ca2bb0c9fe0043d6abe5dda46da5362c8dca2f9197
+size 339

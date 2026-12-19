@@ -1,15 +1,3 @@
-# Dependencies & build output (jangan pernah di-commit!)
-node_modules/
-.svelte-kit/
-build/
-dist/
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Logs & OS files
-*.log
-.DS_Store
-Thumbs.db
+version https://git-lfs.github.com/spec/v1
+oid sha256:b27dc88cdb718960f7e19286d470ce64e9fbacb95eacf89cacac7759888ce3fb
+size 193

@@ -1,11 +1,3 @@
-<script>
-	let { label = '', earned = false } = $props();
-</script>
-
-<div
-	class={earned
-		? 'rounded-xl border border-amber-600 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900'
-		: 'rounded-xl border border-dashed border-stone-300 bg-white p-3 text-center text-sm text-stone-400'}
->
-	{label}
-</div>
+version https://git-lfs.github.com/spec/v1
+oid sha256:d5a500270af3750a1b496d91a941a383cb5dcd7830342d113a89539d2a1e2ea6
+size 314
