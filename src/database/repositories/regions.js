@@ -43,6 +43,7 @@ function mapRegion(row) {
     name: row.nama,
     capital: region?.[2] ?? null,
     description: row.tagline,
+    quizAvailable: Boolean(row.quiz_available),
   };
 }
 
@@ -53,6 +54,7 @@ function mapCatalogRegion([slug, name, capital]) {
     name,
     capital,
     description: null,
+    quizAvailable: false,
   };
 }
 
@@ -71,7 +73,16 @@ function mergeDatabaseRegions(rows) {
 export const regionsRepo = {
   async findAll() {
     const [rows] = await pool.execute(
-      "SELECT id, kode, nama, tagline FROM kota ORDER BY id",
+      `SELECT
+         kota.id,
+         kota.kode,
+         kota.nama,
+         kota.tagline,
+         EXISTS (
+           SELECT 1 FROM soal WHERE soal.kota_id = kota.id
+         ) AS quiz_available
+       FROM kota
+       ORDER BY kota.id`,
     );
 
     return mergeDatabaseRegions(rows);
@@ -89,9 +100,16 @@ export const regionsRepo = {
 
     const databaseSlug = slug === "kota-solok" ? "solok" : slug;
     const [rows] = await pool.execute(
-      `SELECT id, kode, nama, tagline
+      `SELECT
+         kota.id,
+         kota.kode,
+         kota.nama,
+         kota.tagline,
+         EXISTS (
+           SELECT 1 FROM soal WHERE soal.kota_id = kota.id
+         ) AS quiz_available
        FROM kota
-       WHERE REPLACE(kode, '_', '-') = ?
+       WHERE REPLACE(kota.kode, '_', '-') = ?
        LIMIT 1`,
       [databaseSlug],
     );

@@ -22,7 +22,10 @@ export const stampsRepo = {
       id: row.id,
       visitorId: row.visitor_id,
       regionId: row.kota_id,
-      regionSlug: row.kode.replaceAll("_", "-"),
+      regionSlug:
+        row.nama === "Kota Solok"
+          ? "kota-solok"
+          : row.kode.replaceAll("_", "-"),
       regionName: row.nama,
       source: row.sumber,
       earnedAt: row.diraih_pada,

@@ -1,23 +1,30 @@
-import { aiService } from "../services/aiService.js";
+import { errorResponse } from "../errors.js";
+import { chatService } from "../services/chatService.js";
+import { summaryService } from "../services/summaryService.js";
 import { validateChatBody, validateSummaryBody } from "../validators/index.js";
-import { sendSuccess } from "../utils/response.js";
 
-export async function handleSummary(req, res, next) {
+export async function handleRingkasan(request) {
   try {
-    const body = validateSummaryBody(req.body);
-    const data = await aiService.generateSummary(body);
-    return sendSuccess(res, data, "Ringkasan berhasil dibuat");
-  } catch (error) {
-    return next(error);
+    const input = validateSummaryBody(await request.json());
+    const data = await summaryService.getSummary(input);
+    return Response.json(data);
+  } catch (err) {
+    return errorResponse(err);
   }
 }
 
-export async function handleChat(req, res, next) {
+export async function handleTanya(request) {
   try {
-    const body = validateChatBody(req.body);
-    const data = await aiService.askQuestion(body);
-    return sendSuccess(res, data, "Jawaban berhasil dibuat");
-  } catch (error) {
-    return next(error);
+    const input = validateChatBody(await request.json());
+    const stream = chatService.streamAnswer(input);
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  } catch (err) {
+    return errorResponse(err);
   }
 }

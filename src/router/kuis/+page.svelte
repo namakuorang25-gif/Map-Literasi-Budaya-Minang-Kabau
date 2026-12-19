@@ -4,6 +4,9 @@
   import PageBanner from "#lib/components/layout/PageBanner.svelte";
 
   let { data } = $props();
+  let quizRegions = $derived(
+    data.regions.filter((region) => region.quizAvailable),
+  );
   let selectedRegion = $state(null);
   let progressBySlug = $state({});
   let awardedStamps = $state([]);
@@ -58,13 +61,13 @@
 <div class="space-y-6">
   <PageBanner
     title="Paspor Budaya & Kuis"
-    subtitle="Uji pengetahuanmu tentang adat, kuliner, dan sejarah di tiap daerah untuk mengumpulkan stempel paspor."
-    stats={[{ value: String(data.regions.length), label: "Target Stempel" }]}
+    subtitle="Uji pengetahuanmu tentang adat, kuliner, dan sejarah di kota yang telah memiliki soal kuis."
+    stats={[{ value: String(quizRegions.length), label: "Kota dengan Kuis" }]}
     logoHref="/peta"
     logoSrc="/logo/ikon-peta-minangkabau-transparent.png"
   />
   <PassportGrid
-    regions={data.regions}
+    regions={quizRegions}
     {stamps}
     selectedSlug={selectedRegion?.slug ?? null}
     {progressBySlug}
