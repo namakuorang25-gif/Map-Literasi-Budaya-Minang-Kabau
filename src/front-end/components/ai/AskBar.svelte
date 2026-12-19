@@ -1,3 +1,16 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:3eef7bbf7ec1b28b2f28d24b65f161eccf69fd67b11e0f42a77df05f5b338d98
-size 462
+<script>
+	let { regionSlug = null } = $props();
+	let question = $state('');
+</script>
+
+<form class="flex gap-2" onsubmit={(e) => e.preventDefault()}>
+	<input
+		type="text"
+		bind:value={question}
+		placeholder={`Tanya seputar ${regionSlug ?? 'budaya Minang'}...`}
+		class="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm"
+	/>
+	<button type="submit" class="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white">
+		Tanya
+	</button>
+</form>

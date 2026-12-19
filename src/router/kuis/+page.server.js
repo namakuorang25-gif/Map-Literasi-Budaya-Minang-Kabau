@@ -1,3 +1,6 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:88117183ed1c1d7a736810850d275aa0642ce7f942a2befbc335e89756529126
-size 210
+import { passportService } from '../../API/services/passportService.js';
+
+export async function load({ locals }) {
+	const passport = await passportService.getPassport(locals.visitorId);
+	return { passport };
+}

@@ -1,3 +1,13 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:8a8c95fb99c08edb22d0ffaa58ac295c58314f3b7ddd0bfa36856e38d923b1d6
-size 359
+<script>
+	import ChatBubble from './ChatBubble.svelte';
+	import SourceList from './SourceList.svelte';
+
+	let { messages = [], sources = [] } = $props();
+</script>
+
+<div class="space-y-3 rounded-xl border border-stone-200 bg-white p-4">
+	{#each messages as msg, i (i)}
+		<ChatBubble role={msg.role} text={msg.text} />
+	{/each}
+	<SourceList {sources} />
+</div>

@@ -1,3 +1,22 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e5aed3f3d23f1c6597de1763ee2a080fe4b734b08d5b9666506f7d53dd17605a
-size 832
+import { aiClient } from '../client.js';
+import { hasSufficientContext, UNKNOWN_FALLBACK } from '../guards.js';
+import { buildTanyaPrompt } from '../prompts/tanya.js';
+import { formatCitations } from '../rag/citations.js';
+import { retrieveChunks } from '../rag/retriever.js';
+
+export async function* runAnswerPipeline({ question, regionSlug }) {
+	const chunks = await retrieveChunks(question, { regionSlug });
+	if (!hasSufficientContext(chunks)) {
+		yield { type: 'token', data: UNKNOWN_FALLBACK };
+		yield { type: 'sources', data: [] };
+		return;
+	}
+
+	const context = chunks.map((c) => c.content).join('\n---\n');
+	const prompt = buildTanyaPrompt({ question, context });
+
+	for await (const token of aiClient.stream(prompt)) {
+		yield { type: 'token', data: token };
+	}
+	yield { type: 'sources', data: formatCitations(chunks) };
+}

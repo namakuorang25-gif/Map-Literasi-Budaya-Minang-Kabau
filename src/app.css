@@ -1,3 +1,23 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:ef045567c5022e5f9cf0585562ce2576bf862e0886debef618bc25cea54e7633
-size 1491
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+.bg-songket-pattern {
+  background-color: #fcf9f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%23b45309' fill-opacity='0.05'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3Cpath d='M30 10L50 30L30 50L10 30Z' fill-opacity='0.03'/%3E%3Ccircle cx='30' cy='30' r='3'/%3E%3Cpath d='M0 0h10v10H0zm50 0h10v10H50zM0 50h10v10H0zm50 50h10v10H50z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.bg-songket-banner {
+  background-color: #7f1d1d;
+  background-image: linear-gradient(to right, rgba(127, 29, 29, 0.95), rgba(180, 83, 9, 0.92)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='%23f59e0b' fill-opacity='0.12'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z'/%3E%3Cpath d='M20 5L35 20L20 35L5 20Z' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.songket-nav-divider {
+  height: 1.25rem;
+  border-block: 1px solid #d49a37;
+  background-color: #67140f;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='20' viewBox='0 0 32 20'%3E%3Cg fill='none' stroke='%23e4b54e' stroke-width='1'%3E%3Cpath d='M0 10 8 2l8 8-8 8Z'/%3E%3Cpath d='M16 10 24 2l8 8-8 8Z'/%3E%3C/g%3E%3Cpath fill='%23f3d37a' d='m8 7 3 3-3 3-3-3zm16 0 3 3-3 3-3-3z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 32px 20px;
+}

@@ -1,3 +1,3 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:27cd6f82ea226fb1f87b68da88cc0bde34d41a6e47625909cc06b7afd4465170
-size 179
+<div class="rounded-xl border border-dashed border-stone-300 bg-stone-100 p-8 text-center text-sm text-stone-600">
+	Peta visualisasi rute perjalanan budaya Sumatera Barat.
+</div>

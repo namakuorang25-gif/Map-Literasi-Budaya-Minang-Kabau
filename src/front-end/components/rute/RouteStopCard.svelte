@@ -1,3 +1,9 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c3ab182b5ada081792a57cff875c29c606292d9845bc6850cc7f70cd6260ab01
-size 362
+<script>
+	let { stop = { title: '', region: '', note: '' }, index = 0 } = $props();
+</script>
+
+<article class="rounded-lg border border-stone-200 bg-white p-4">
+	<p class="text-xs font-semibold text-amber-700">Pemberhentian {index + 1}</p>
+	<h3 class="font-semibold text-stone-900">{stop.title}</h3>
+	<p class="text-sm text-stone-600">{stop.note}</p>
+</article>

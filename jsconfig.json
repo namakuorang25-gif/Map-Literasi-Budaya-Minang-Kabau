@@ -1,3 +1,10 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e2e6b19aa69a4629994bd1504d808e783d7eea884bd114f1a6f93d7f121098e8
-size 234
+{
+    "extends": "./.svelte-kit/tsconfig.json",
+    "compilerOptions": {
+        "allowJs": true,
+        "checkJs": false,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "moduleResolution": "bundler"
+    }
+}

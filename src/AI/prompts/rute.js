@@ -1,3 +1,7 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:414ce0c75843997b3ae22e492397028b44281eecb646a67cb213e59eb5ac14b0
-size 303
+export function buildRutePrompt({ preferences, context }) {
+	return {
+		system:
+			'Susun rekomendasi rute kunjungan budaya di Sumatera Barat secara terurut berdasarkan preferensi pengguna dan konteks yang tersedia.',
+		prompt: `Preferensi: ${JSON.stringify(preferences)}\n\nKonteks:\n${context}`
+	};
+}

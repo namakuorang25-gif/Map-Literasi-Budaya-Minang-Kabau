@@ -1,3 +1,20 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:af8118a7b4f45c567b68bef5a401d258ef1ab3fc9112899d622417f96f6f28a0
-size 723
+import { aiConfig } from '../configurate/ai.js';
+
+export const UNKNOWN_FALLBACK =
+	'Maaf, saya belum menemukan sumber terpercaya di korpus untuk menjawab pertanyaan itu.';
+
+/**
+ * Pastikan jawaban hanya menggunakan sumber di atas threshold korpus.
+ */
+export function hasSufficientContext(chunks, threshold = aiConfig.corpusThreshold) {
+	if (!Array.isArray(chunks) || chunks.length === 0) return false;
+	return chunks.some((c) => (c.score ?? 1) >= threshold);
+}
+
+/**
+ * Validasi bahwa setiap sitasi merujuk ke chunk yang benar-benar diambil.
+ */
+export function filterValidCitations(citations, chunks) {
+	const allowed = new Set(chunks.map((c) => c.id));
+	return (citations ?? []).filter((cite) => allowed.has(cite.id));
+}

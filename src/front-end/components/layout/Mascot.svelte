@@ -1,3 +1,7 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:0f3b0f42436aca6199e64cdee8ba4958668deb6c8c6dd945343c57a7fd1d0bf1
-size 223
+<script>
+	let { mood = 'default' } = $props();
+</script>
+
+<div class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-sm text-amber-900" data-mood={mood}>
+	<span>Maskot Literasi Minang</span>
+</div>

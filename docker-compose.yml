@@ -1,3 +1,27 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:337c0052c8706b7068c0c8f6253d186b9b94a3dc97792019e1f7a5c8cee76fef
-size 663
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-literasi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-literasi}
+      POSTGRES_DB: ${POSTGRES_DB:-literasi_minang}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Catatan: initdb hanya dijalankan saat volume pgdata masih kosong (pertama kali)
+      - ./src/database/schema/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

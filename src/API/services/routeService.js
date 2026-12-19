@@ -1,3 +1,15 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7b6f95111ba17a9e7f7d5e6002dc7a11fc42bb8d0e46feb829692dd7207c7dbb
-size 452
+import { runPlanRoutePipeline } from '../../AI/pipelines/planRoute.js';
+import { routesRepo } from '../../database/repositories/routes.js';
+
+export const routeService = {
+	async planRoute(visitorId, preferences) {
+		const result = await runPlanRoutePipeline({ preferences });
+		const saved = await routesRepo.save({
+			id: crypto.randomUUID(),
+			visitorId,
+			preferences,
+			stops: result.stops
+		});
+		return { ...result, routeId: saved.id };
+	}
+};

@@ -1,3 +1,12 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:2b88347b0fc60fc30c165554a02668093c99768a8079b4b324a1e00b9ae43283
-size 338
+import { errorResponse } from '../errors.js';
+import { regionService } from '../services/regionService.js';
+
+export async function handleSearch(url) {
+	try {
+		const query = url.searchParams.get('q') ?? '';
+		const data = await regionService.search(query);
+		return Response.json(data);
+	} catch (err) {
+		return errorResponse(err);
+	}
+}

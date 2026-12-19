@@ -1,3 +1,11 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:65e9cb6d6352255bfc66c6ea4de2e7cbf7d6855303e6b541df7cc65342596469
-size 313
+<script>
+	let { question = null } = $props();
+</script>
+
+<div class="rounded-xl border border-stone-200 bg-white p-6">
+	{#if question}
+		<p class="font-medium text-stone-900">{question.prompt}</p>
+	{:else}
+		<p class="text-sm text-stone-600">Pilih daerah di paspor untuk mulai mengerjakan kuis.</p>
+	{/if}
+</div>

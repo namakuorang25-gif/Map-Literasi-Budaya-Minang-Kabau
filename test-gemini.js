@@ -1,3 +1,21 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:493e79d5604d50fc6ec9da13c0b708ee2d1a6e83f92bd11e4ed42799afc1990b
-size 517
+
+import { aiClient } from './src/AI/client.js';
+
+async function main() {
+    console.log('Menguji koneksi Gemini...');
+
+    const result = await aiClient.generate({
+        system: 'Jawab dengan singkat.',
+        prompt: 'Sebutkan tiga contoh budaya Minangkabau.'
+    });
+
+    console.log('\nRespons Gemini:');
+    console.log(result.text);
+    console.log('\nMetadata:');
+    console.log(result.meta);
+}
+
+main().catch((error) => {
+    console.error('Pengujian gagal:', error.message);
+    process.exitCode = 1;
+});

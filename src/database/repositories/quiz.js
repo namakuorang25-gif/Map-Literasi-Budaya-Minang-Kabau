@@ -1,3 +1,15 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:76b3b4940fc84152405a355290d2acbdf036e0a6279bf76bd8335bfead149e0a
-size 530
+import { store } from './store.js';
+import { regions } from './regions.js';
+
+export const quizRepo = {
+	async createSession(session) {
+		const region = regions.find((item) => item.slug === session.regionSlug);
+		const value = { ...session, regionId: region?.id ?? null };
+		store.quizSessions.set(session.id, value);
+		return { ...value };
+	},
+	async findSession(sessionId) {
+		const session = store.quizSessions.get(sessionId);
+		return session ? { ...session, questions: session.questions.map((q) => ({ ...q })) } : null;
+	}
+};

@@ -1,3 +1,23 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:02691e7e49a3b03f61b9561707215b545af5670ba2f17272df0a4bb7407b39da
-size 739
+import { errorResponse } from '../errors.js';
+import { quizService } from '../services/quizService.js';
+import { validateQuizAnswerBody, validateQuizBody } from '../validators/index.js';
+
+export async function handleBuatKuis(request, locals) {
+	try {
+		const input = validateQuizBody(await request.json());
+		const data = await quizService.createQuiz(locals.visitorId, input);
+		return Response.json(data);
+	} catch (err) {
+		return errorResponse(err);
+	}
+}
+
+export async function handleJawabKuis(request, locals) {
+	try {
+		const input = validateQuizAnswerBody(await request.json());
+		const data = await quizService.submitAnswers(locals.visitorId, input);
+		return Response.json(data);
+	} catch (err) {
+		return errorResponse(err);
+	}
+}

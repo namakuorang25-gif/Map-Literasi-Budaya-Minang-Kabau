@@ -1,3 +1,18 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:d21b7ac9558423614ba9339bc2fab044cca3694ccc5fa8b0f1dc0bd566b943c7
-size 528
+import { errorResponse } from './API/errors.js';
+import { checkRateLimit } from './API/middleware/rateLimit.js';
+import { ensureVisitor } from './API/middleware/visitor.js';
+
+export async function handle({ event, resolve }) {
+	event.locals.visitorId = await ensureVisitor(event.cookies);
+
+	if (event.url.pathname.startsWith('/api/')) {
+		try {
+			const clientKey = `${event.locals.visitorId}:${event.url.pathname}`;
+			checkRateLimit(clientKey);
+		} catch (err) {
+			return errorResponse(err);
+		}
+	}
+
+	return resolve(event);
+}

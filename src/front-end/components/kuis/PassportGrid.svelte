@@ -1,3 +1,12 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7ffb10efd9c8fe08dcc6b975d172cc5747bfd5e04bab39810d7e4d09f63c7ed3
-size 373
+<script>
+	import StampBadge from './StampBadge.svelte';
+
+	let { regions = [], stamps = [] } = $props();
+	let earnedSlugs = $derived(new Set(stamps.map((s) => s.regionSlug)));
+</script>
+
+<div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
+	{#each regions as region (region.slug)}
+		<StampBadge label={region.name} earned={earnedSlugs.has(region.slug)} />
+	{/each}
+</div>

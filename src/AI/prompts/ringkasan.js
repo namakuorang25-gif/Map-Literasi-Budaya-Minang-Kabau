@@ -1,3 +1,9 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:d5c8ea9c6f739bc7e8b1c94fd80daddba9395c340be1de6b86cde09eca439e78
-size 407
+import { AI_MODES, DEFAULT_AI_MODE } from '../modes.js';
+
+export function buildRingkasanPrompt({ regionName, mode = DEFAULT_AI_MODE, context }) {
+	const modeDef = AI_MODES[mode] ?? AI_MODES[DEFAULT_AI_MODE];
+	return {
+		system: `Kamu adalah pemandu literasi budaya Minangkabau. Jawab HANYA berdasarkan konteks korpus. ${modeDef.instruction}`,
+		prompt: `Daerah: ${regionName}\n\nKonteks:\n${context}`
+	};
+}

@@ -1,3 +1,24 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:2b9d84dfbaff3e7ca1bff67d7807e904cc3cda57d21dd77d50b387eba45b6b52
-size 755
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+/**
+ * Catatan SvelteKit 3:
+ * - File `svelte.config.js` sudah tidak didukung dan akan memicu error jika ada.
+ * - Semua konfigurasi SvelteKit dipindahkan ke plugin `sveltekit({ ... })` di file ini.
+ * - Opsi `files.routes` masih berjalan tapi berstatus deprecated di SvelteKit 3.
+ * - Opsi `files.lib` dan alias `$lib` sudah dihapus; gunakan subpath import `#lib/*`
+ *   yang dikonfigurasi di `package.json` (`"imports"`).
+ */
+export default defineConfig({
+	plugins: [
+		tailwindcss(),
+		sveltekit({
+			adapter: adapter(),
+			files: {
+				routes: 'src/router'
+			}
+		})
+	]
+});

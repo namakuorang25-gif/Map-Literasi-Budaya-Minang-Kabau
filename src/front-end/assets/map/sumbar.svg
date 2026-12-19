@@ -1,3 +1,22 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:05a7f9c0d3e85b22be45d9d3156a476f1db23728aa04bc70e737e2f2bb9640cb
-size 1183
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" aria-label="Peta Sumatera Barat (placeholder 19 daerah)">
+	<!-- Ganti path `d` berikut dengan geometri GeoJSON/SVG asli 19 kabupaten & kota Sumatera Barat -->
+	<path id="pasaman-barat" d="M80 40h60v40H80z" />
+	<path id="pasaman" d="M150 40h60v40h-60z" />
+	<path id="agam" d="M120 90h60v40h-60z" />
+	<path id="bukittinggi" d="M190 95h30v25h-30z" />
+	<path id="lima-puluh-kota" d="M230 80h70v45h-70z" />
+	<path id="payakumbuh" d="M245 130h35v22h-35z" />
+	<path id="padang-pariaman" d="M100 140h55v40h-55z" />
+	<path id="pariaman" d="M80 150h18v20H80z" />
+	<path id="padang-panjang" d="M165 135h30v22h-30z" />
+	<path id="tanah-datar" d="M200 140h55v40h-55z" />
+	<path id="padang" d="M110 190h45v35h-45z" />
+	<path id="kota-solok" d="M165 190h30v22h-30z" />
+	<path id="solok" d="M165 220h55v45h-55z" />
+	<path id="sawahlunto" d="M225 185h35v25h-35z" />
+	<path id="sijunjung" d="M265 185h60v45h-60z" />
+	<path id="dharmasraya" d="M330 220h65v45h-65z" />
+	<path id="pesisir-selatan" d="M120 275h55v95h-55z" />
+	<path id="solok-selatan" d="M190 275h65v50h-65z" />
+	<path id="kepulauan-mentawai" d="M10 210h45v120H10z" />
+</svg>

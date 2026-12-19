@@ -1,3 +1,114 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:4fcf0023e96489104a0a124bf3a0bc4033f31c7602ba1c7d3beea73e50964a5c
-size 3708
+# Blender 4.4.3 MTL File: 'Rumah Gadang.blend'
+# www.blender.org
+
+newmtl Material
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_bc.png
+map_Ns D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_roughness.png
+map_Bump -bm 1.000000 D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_n.png
+
+newmtl Material.001
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/boards/tiled_dirty_planks.png
+map_Ns D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/boards/tiled_dirty_planks_roughness.png
+map_Bump -bm 0.400000 D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/boards/tiled_dirty_planks_normal.png
+
+newmtl Material.002
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_roughness.png
+map_Bump -bm 10.000000 D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_n.png
+
+newmtl Material.003
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_bc.png
+map_Ns D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_roughness.png
+map_Bump -bm 1.000000 D:/Asset Design/3D/uploads_files_2366434_long_house_export/export/textures/planks/boards_and_planks_n.png
+
+newmtl Pintu_1
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Door/door2_BaseColor.png
+map_Ns Door/door2_Roughness.jpg
+map_refl C:/door2_15_Metallic.jpg
+map_Bump -bm 1.000000 Door/door2_Normal.jpg
+
+newmtl Pintu_2
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Door/door1_BaseColor.jpg
+map_Ns Door/door1_Roughness.jpg
+map_refl C:/door2_14_Metallic.jpg
+map_Bump -bm 1.000000 Door/door1_Normal.jpg
+
+newmtl thatch_roof_angled
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Thatch/thatch_Base Color.png
+map_Ns Thatch/thatch_rough_8k.png
+map_Bump -bm 6.000000 Thatch/thatch_nor_gl_8k.png
+
+newmtl thatch_roof_angled.001
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C:/thatch_roof_angled_diff_8k.jpg
+map_Ns C:/thatch_roof_angled_rough_8k.exr
+map_Bump -bm 6.000000 C:/thatch_roof_angled_nor_gl_8k.exr
+
+newmtl thatch_roof_angled.002
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C:/thatch_roof_angled_diff_8k.jpg
+map_Ns C:/thatch_roof_angled_rough_8k.exr
+map_Bump -bm 6.000000 C:/thatch_roof_angled_nor_gl_8k.exr
+
+newmtl thatch_roof_angled.003
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C:/thatch_roof_angled_diff_8k.jpg
+map_Ns C:/thatch_roof_angled_rough_8k.exr
+map_Bump -bm 6.000000 C:/thatch_roof_angled_nor_gl_8k.exr
