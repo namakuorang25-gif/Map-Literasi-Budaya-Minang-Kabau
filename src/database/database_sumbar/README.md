@@ -37,6 +37,7 @@ Urutan file kota bebas karena setiap kota punya `id` tetap (1–7).
 - `soal` (70) dan `opsi_jawaban` (280, 4 per soal); kunci ada di `soal.jawaban_benar`
 - `percobaan_kuis` dan `jawaban_peserta` untuk menyimpan skor; `v_hasil_kuis` menghitung
   Nilai = benar ÷ total × 100 dan memetakannya ke level pengetahuan
+- `stempel` untuk penghargaan peserta, serta `rute` dan `rute_titik` untuk menyimpan rute kota
 - `v_soal_lengkap`: soal dan keempat opsinya dalam satu baris
 
 Jumlah baris setelah impor: kota 7 · kota_profil 29 · julukan 15 · konten 132 · sumber 42 · soal 70 · opsi_jawaban 280.
