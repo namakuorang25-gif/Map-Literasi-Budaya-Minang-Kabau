@@ -7,7 +7,7 @@
 </script>
 
 <SplashScreen />
-<div class="min-h-screen bg-songket-pattern text-stone-800">
+<div class="min-h-screen text-stone-800">
 	<Navbar />
 	<main class="mx-auto max-w-6xl px-4 py-8">
 		{@render children()}

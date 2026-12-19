@@ -6,16 +6,22 @@
 		{
 			href: '/peta',
 			label: 'Peta',
+			cornerClass: 'rounded-l-full rounded-r-none',
+			paddingClass: 'pl-3 pr-[10px] sm:pl-4 sm:pr-[14px]',
 			icon: 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'
 		},
 		{
 			href: '/rute',
 			label: 'Rute',
+			cornerClass: 'rounded-none',
+			paddingClass: 'px-[10px] sm:px-[14px]',
 			icon: 'M6 19a2 2 0 100-4 2 2 0 000 4zm12-10a2 2 0 100-4 2 2 0 000 4zM8 17h3a4 4 0 004-4V9'
 		},
 		{
 			href: '/kuis',
 			label: 'Kuis',
+			cornerClass: 'rounded-l-none rounded-r-full',
+			paddingClass: 'pl-[10px] pr-3 sm:pl-[14px] sm:pr-4',
 			icon: 'M12 14a4 4 0 100-8 4 4 0 000 8zm-3 2l-1 5 4-2 4 2-1-5'
 		}
 	];
@@ -31,7 +37,7 @@
 					class="overflow-hidden rounded-xl border-2 border-[#D97706]/80 bg-[#FFF8EB] p-0.5 shadow-sm transition group-hover:scale-105"
 				>
 					<img
-						src="/icons3d/rumah-gadang-marker.png"
+						src="/logo/ikon-peta-minangkabau.png"
 						alt=""
 						class="h-10 w-10 rounded-lg object-contain"
 					/>
@@ -53,8 +59,8 @@
 						href={resolve(link.href)}
 						aria-current={isActive ? 'page' : undefined}
 						class={isActive
-							? 'flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#7F1D1D] to-[#C46218] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:px-4 sm:text-sm'
-							: 'flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-amber-50 hover:text-[#7F1D1D] sm:px-4 sm:text-sm'}
+							? `flex items-center gap-1.5 whitespace-nowrap tracking-[0.02em] ${link.cornerClass} ${link.paddingClass} bg-gradient-to-r from-[#7F1D1D] to-[#C46218] py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm`
+							: `flex items-center gap-1.5 whitespace-nowrap tracking-[0.02em] ${link.cornerClass} ${link.paddingClass} py-1.5 text-xs font-medium text-stone-700 transition hover:bg-amber-50 hover:text-[#7F1D1D] sm:text-sm`}
 					>
 						<svg
 							class="h-4 w-4 shrink-0"

@@ -6,8 +6,16 @@
 
 	let { regions = [], selectedRegion = null, places = [] } = $props();
 	let mapElement;
+	let mapInstance;
 	let loadError = $state('');
 	let isLoading = $state(true);
+	let zoomPercent = $state(100);
+	let zoomReady = $state(false);
+	let baseZoom = 6;
+
+	const MIN_ZOOM_PERCENT = 50;
+	const MAX_ZOOM_PERCENT = 300;
+	const ZOOM_STEP_PERCENT = 25;
 
 	const REGION_COLORS = {
 		agam: '#d8a85f',
@@ -124,6 +132,94 @@
 		return container;
 	}
 
+	const MARKER_STYLES = {
+		hospital: { color: '#dc2626', icon: 'cross' },
+		'rumah-sakit': { color: '#dc2626', icon: 'cross' },
+		school: { color: '#2563eb', icon: 'school' },
+		sekolah: { color: '#2563eb', icon: 'school' },
+		masjid: { color: '#059669', icon: 'mosque' },
+		wisata: { color: '#059669', icon: 'camera' },
+		budaya: { color: '#7c3aed', icon: 'museum' },
+		kuliner: { color: '#ea580c', icon: 'fork' },
+		sejarah: { color: '#b91c1c', icon: 'museum' },
+		arsitektur: { color: '#2563eb', icon: 'museum' },
+		tradisi: { color: '#0d9488', icon: 'spark' }
+	};
+
+	function getMarkerStyle(place) {
+		const markerKey = (
+			place.markerType ??
+			place.categorySlug ??
+			place.categoryName ??
+			''
+		)
+			.toString()
+			.toLowerCase()
+			.trim();
+
+		return MARKER_STYLES[markerKey] ?? MARKER_STYLES.wisata;
+	}
+
+	function createMarkerSvg(style) {
+		const icons = {
+			cross: '<path d="M22 10h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="currentColor"/>',
+			school:
+				'<path d="M29 11 10 21l19 10 19-10zM14 26v7c4 3 26 3 30 0v-7l-15 8z" fill="currentColor"/>',
+			mosque:
+				'<path d="M29 13c-8 4-10 10-10 16h20c0-6-2-12-10-16zM29 31c-7 0-13 4-13 8h26c0-4-6-8-13-8z" fill="currentColor"/>',
+			camera:
+				'<path d="M20 16h8l3 4h8v18H19V20h4zm5 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill="currentColor"/>',
+			museum:
+				'<path d="M29 9 12 17v4h34v-4zm-13 14h5v12h-5zm9 0h5v12h-5zm9 0h5v12h-5zM10 37h38v5H10z" fill="currentColor"/>',
+			fork:
+				'<path d="M20 10v12m5-12v12m5-12v12m-10 2h10v24h-5V24h-5zm15-2v27h5V26c7-2 7-13 0-16z" fill="currentColor"/>',
+			spark:
+				'<path d="m29 9 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="currentColor"/>'
+		};
+
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.setAttribute('viewBox', '0 0 58 62');
+		svg.setAttribute('aria-hidden', 'true');
+		svg.setAttribute('class', 'map-place-marker-svg');
+		svg.innerHTML = `
+			<path d="M29 2C14.6 2 3 13.2 3 27.1 3 44.7 29 60 29 60s26-15.3 26-32.9C55 13.2 43.4 2 29 2z" fill="${style.color}" stroke="#fff" stroke-width="3"/>
+			<circle cx="29" cy="27" r="16" fill="#fff"/>
+		`;
+
+		const iconContainer = document.createElementNS(
+			'http://www.w3.org/2000/svg',
+			'g'
+		);
+		iconContainer.setAttribute('transform', 'translate(0 10)');
+		iconContainer.setAttribute('color', style.color);
+		iconContainer.innerHTML = icons[style.icon] ?? icons.spark;
+		svg.append(iconContainer);
+		return svg;
+	}
+
+	function updateZoomPercent() {
+		if (!mapInstance || !zoomReady) return;
+
+		const percent = 100 * 2 ** (mapInstance.getZoom() - baseZoom);
+		zoomPercent = Math.max(
+			MIN_ZOOM_PERCENT,
+			Math.min(MAX_ZOOM_PERCENT, Math.round(percent))
+		);
+	}
+
+	function changeZoom(delta) {
+		if (!mapInstance || !zoomReady) return;
+
+		const nextPercent = Math.max(
+			MIN_ZOOM_PERCENT,
+			Math.min(MAX_ZOOM_PERCENT, zoomPercent + delta)
+		);
+		zoomPercent = nextPercent;
+		mapInstance.zoomTo(baseZoom + Math.log2(nextPercent / 100), {
+			duration: 180
+		});
+	}
+
 	function addPlaceMarkers(map, maplibre, mapPlaces) {
 		for (const place of mapPlaces) {
 			const latitude = Number(place.latitude);
@@ -138,11 +234,7 @@
 			button.className = 'map-place-marker';
 			button.setAttribute('aria-label', `Informasi tentang ${place.name}`);
 			button.title = place.name;
-			const icon = document.createElement('img');
-			icon.src = '/icons3d/rumah-gadang-marker.png';
-			icon.alt = '';
-			icon.draggable = false;
-			button.append(icon);
+			button.append(createMarkerSvg(getMarkerStyle(place)));
 			markerElement.append(button);
 
 			const popup = new maplibre.Popup({
@@ -190,14 +282,6 @@
 					scrollZoom: false,
 					attributionControl: false
 				});
-
-				map.addControl(
-					new maplibre.NavigationControl({
-						showCompass: false,
-						showZoom: true
-					}),
-					'top-left'
-				);
 
 				map.on('error', (event) => {
 					console.error('Peta interaktif gagal dimuat.', event.error);
@@ -280,6 +364,17 @@
 								duration: 0
 							});
 
+							map.jumpTo({ zoom: map.getZoom() + 1 });
+							baseZoom = map.getZoom();
+							map.setMinZoom(
+								Math.max(0, baseZoom + Math.log2(MIN_ZOOM_PERCENT / 100))
+							);
+							map.setMaxZoom(baseZoom + Math.log2(MAX_ZOOM_PERCENT / 100));
+							zoomPercent = 100;
+							zoomReady = true;
+							mapInstance = map;
+							map.on('zoomend', updateZoomPercent);
+
 							if (selectedRegion) addPlaceMarkers(map, maplibre, places);
 						} catch (error) {
 							console.error('Batas wilayah gagal ditampilkan.', error);
@@ -303,6 +398,8 @@
 		return () => {
 			disposed = true;
 			map?.remove();
+			mapInstance = undefined;
+			zoomReady = false;
 		};
 	});
 </script>
@@ -319,6 +416,38 @@
 		? `Peta ${selectedRegion.name}`
 		: 'Peta interaktif Sumatera Barat'}
 >
+	<div
+		class="absolute top-4 left-4 z-10 inline-flex items-center rounded-lg border border-stone-200 bg-white/95 p-1 shadow-md backdrop-blur-sm"
+		role="group"
+		aria-label="Kontrol skala peta"
+	>
+		<button
+			type="button"
+			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
+			aria-label="Perkecil peta"
+			onclick={() => changeZoom(-ZOOM_STEP_PERCENT)}
+			disabled={!zoomReady || zoomPercent <= MIN_ZOOM_PERCENT}
+		>
+			−
+		</button>
+		<output
+			class="min-w-14 px-1 text-center text-sm font-semibold tabular-nums text-stone-800"
+			aria-live="polite"
+			aria-label="Skala peta"
+		>
+			{zoomPercent}%
+		</output>
+		<button
+			type="button"
+			class="grid h-8 w-8 place-items-center rounded-md text-lg font-semibold text-stone-700 transition hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
+			aria-label="Perbesar peta"
+			onclick={() => changeZoom(ZOOM_STEP_PERCENT)}
+			disabled={!zoomReady || zoomPercent >= MAX_ZOOM_PERCENT}
+		>
+			+
+		</button>
+	</div>
+
 	{#if isLoading}
 		<p
 			class="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-md bg-white/90 px-3 py-2 text-sm text-stone-600 shadow-sm"
