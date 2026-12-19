@@ -2,6 +2,15 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
 .bg-songket-banner {
   background-color: #7f1d1d;
   background-image: linear-gradient(to right, rgba(127, 29, 29, 0.95), rgba(180, 83, 9, 0.92)),

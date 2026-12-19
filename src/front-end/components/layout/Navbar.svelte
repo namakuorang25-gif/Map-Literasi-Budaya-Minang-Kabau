@@ -35,7 +35,9 @@
 						class="h-10 w-10 rounded-lg object-contain"
 					/>
 				</div>
-				<span class="whitespace-nowrap text-xl font-extrabold tracking-tight text-[#FFF8EB]">
+				<span
+					class="font-brand whitespace-nowrap text-xl font-extrabold tracking-tight text-[#FFF8EB]"
+				>
 					Literasi Minang
 				</span>
 			</a>
