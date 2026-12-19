@@ -32,8 +32,6 @@
 		'kota-solok': 'LogoKotaSolok.png'
 	};
 
-	const marawaColors = ['#7f1d1d', '#f5cf55', '#171717'];
-
 	function getLogo(slug) {
 		const filename = fileBySlug[slug];
 		if (!filename) return null;
@@ -45,15 +43,14 @@
 </script>
 
 <ul
-	class="region-list flex h-full flex-col overflow-y-auto overscroll-contain rounded-xl border border-amber-200/80 bg-white"
+	class="region-list flex h-full flex-col overflow-y-auto overscroll-contain"
 >
-	{#each regions as region, index (region.slug)}
+	{#each regions as region (region.slug)}
 		{@const logoUrl = getLogo(region.slug)}
 		<li class="shrink-0 border-b border-amber-100 last:border-b-0">
 			<a
 				href={resolve(`/peta/${region.slug}`)}
-				class="group flex items-center gap-3 border-l-4 bg-white px-3.5 py-2.5 transition-colors duration-200 hover:bg-amber-50/60 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-800"
-				style:border-left-color={marawaColors[index % marawaColors.length]}
+				class="group flex items-center gap-3 bg-white px-3.5 py-2.5 transition-colors duration-200 hover:bg-amber-50/60 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-800"
 			>
 				{#if logoUrl}
 					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50/60 p-1">

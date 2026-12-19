@@ -64,15 +64,26 @@
 						</p>
 					{/if}
 					<div class="flex flex-col gap-2">
-						<a
-							href={resolve('/peta/[daerah]/[tempat]', {
-								daerah: selectedPlace.regionSlug,
-								tempat: selectedPlace.slug
-							})}
-							class="rounded-lg bg-amber-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-amber-900"
-						>
-							Lihat detail tempat
-						</a>
+						{#if selectedPlace.editorManaged}
+							<a
+								href={resolve('/peta/[daerah]', {
+									daerah: selectedPlace.regionSlug
+								})}
+								class="rounded-lg bg-amber-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-amber-900"
+							>
+								Lihat peta {data.region.name}
+							</a>
+						{:else}
+							<a
+								href={resolve('/peta/[daerah]/[tempat]', {
+									daerah: selectedPlace.regionSlug,
+									tempat: selectedPlace.slug
+								})}
+								class="rounded-lg bg-amber-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-amber-900"
+							>
+								Lihat detail tempat
+							</a>
+						{/if}
 						{#if selectedPlace.coordinateSource}
 							<a
 								href={selectedPlace.coordinateSource}

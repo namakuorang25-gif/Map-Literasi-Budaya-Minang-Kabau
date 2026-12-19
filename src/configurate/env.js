@@ -20,6 +20,7 @@ function readFloat(name, fallback) {
 
 export const env = {
 	DATABASE_URL: process.env.DATABASE_URL ?? '',
+	PIN_EDITOR_PASSWORD: process.env.PIN_EDITOR_PASSWORD ?? '',
 	AI_PROVIDER: process.env.AI_PROVIDER ?? 'gemini',
 	AI_MODEL: process.env.AI_MODEL ?? 'gemini-2.5-flash',
 	AI_API_KEY: process.env.AI_API_KEY ?? '',
