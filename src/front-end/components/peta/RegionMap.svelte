@@ -550,9 +550,124 @@
 	>
 		Zoom: Ctrl + scroll · Ctrl + = / Ctrl + -
 	</p>
+	<div
+		class={`pointer-events-none absolute z-10 aspect-[480/519] w-[clamp(5rem,14vw,12rem)] ${
+			selectedRegion ? 'bottom-11 left-3 mascot-mirror' : 'right-3 bottom-3'
+		}`}
+		aria-hidden="true"
+	>
+		<div class="mascot-motion absolute inset-0">
+			<img src="/foto/mascot-body.png" alt="" class="mascot-layer" />
+			<img
+				src="/foto/mascot-head.png"
+				alt=""
+				class="mascot-layer mascot-head"
+			/>
+			<img
+				src="/foto/mascot-left-arm.png"
+				alt=""
+				class="mascot-layer mascot-left-arm"
+			/>
+			<img
+				src="/foto/mascot-right-arm.png"
+				alt=""
+				class="mascot-layer mascot-right-arm"
+			/>
+		</div>
+	</div>
 </div>
 
 <style>
+	.mascot-mirror {
+		transform: scaleX(-1);
+	}
+
+	.mascot-motion {
+		animation: mascot-bob 4s ease-in-out infinite;
+		transform-origin: 50% 100%;
+	}
+
+	.mascot-layer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	.mascot-head {
+		transform-origin: 70% 68%;
+		animation: mascot-head-nod 4.8s ease-in-out infinite;
+	}
+
+	.mascot-left-arm {
+		transform-origin: 58% 65%;
+		animation: mascot-left-wave 3.6s ease-in-out infinite;
+	}
+
+	.mascot-right-arm {
+		transform-origin: 83% 77%;
+		animation: mascot-right-wave 4.2s ease-in-out infinite;
+	}
+
+	@keyframes mascot-bob {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-2px);
+		}
+	}
+
+	@keyframes mascot-head-nod {
+		0%,
+		100% {
+			transform: rotate(0);
+		}
+		42% {
+			transform: rotate(1deg);
+		}
+		68% {
+			transform: rotate(-0.8deg);
+		}
+	}
+
+	@keyframes mascot-left-wave {
+		0%,
+		100% {
+			transform: rotate(0);
+		}
+		45% {
+			transform: rotate(-1.6deg);
+		}
+		72% {
+			transform: rotate(0.8deg);
+		}
+	}
+
+	@keyframes mascot-right-wave {
+		0%,
+		100% {
+			transform: rotate(0);
+		}
+		40% {
+			transform: rotate(1.3deg);
+		}
+		68% {
+			transform: rotate(-0.7deg);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mascot-motion,
+		.mascot-head,
+		.mascot-left-arm,
+		.mascot-right-arm {
+			animation: none;
+		}
+	}
+
 	:global(.peta-map-page .peta-map-canvas) {
 		height: 100%;
 		max-height: none;

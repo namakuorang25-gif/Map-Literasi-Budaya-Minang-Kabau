@@ -133,8 +133,6 @@ Semua variabel dibaca dari `.env` (lihat `.env.example`).
 | `QUIZ_QUESTION_COUNT` | Jumlah soal per sesi kuis. | `5` |
 | `QUIZ_PASS_SCORE` | Nilai minimal (0–100) untuk lulus dan mendapat stempel. | `80` |
 
-> Nilai `AI_MODEL` di `.env.example` dan nilai cadangan di `src/configurate/env.js` berbeda. Periksa dan sesuaikan dengan model yang benar-benar tersedia.
-
 ## Perintah npm
 
 | Perintah | Fungsi |

@@ -11,6 +11,16 @@ body {
   font-family: var(--font-sans);
 }
 
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 .bg-songket-banner {
   background-color: #7f1d1d;
   background-image: linear-gradient(to right, rgba(127, 29, 29, 0.95), rgba(180, 83, 9, 0.92)),

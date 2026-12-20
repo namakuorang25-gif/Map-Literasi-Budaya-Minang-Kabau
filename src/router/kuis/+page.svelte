@@ -76,4 +76,12 @@
   {#key selectedRegion?.slug ?? ""}
     <QuizCard region={selectedRegion} onProgress={handleQuizProgress} />
   {/key}
+  <div class="flex justify-center">
+    <img
+      src="/foto/kuis-mascot.png"
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none h-auto w-[clamp(8rem,22vw,14rem)] max-h-[28vh] select-none object-contain"
+    />
+  </div>
 </div>
