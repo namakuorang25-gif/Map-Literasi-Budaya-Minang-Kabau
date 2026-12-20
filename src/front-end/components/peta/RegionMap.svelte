@@ -150,6 +150,41 @@
 		return MARKER_STYLES[markerKey] ?? MARKER_STYLES.wisata;
 	}
 
+	function zoomMap(direction, around) {
+		if (!activeMap || !mapReady) return;
+
+		activeMap.zoomTo(activeMap.getZoom() + direction * 0.75, {
+			...(around ? { around } : {}),
+			duration: 140
+		});
+	}
+
+	function handleMapZoomShortcut(event) {
+		const target = event.target;
+		if (
+			target instanceof HTMLElement &&
+			(target.isContentEditable || target.matches('input, textarea, select'))
+		) {
+			return;
+		}
+
+		if (!event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+
+		const zoomIn =
+			event.key === '=' ||
+			event.key === '+' ||
+			event.code === 'Equal' ||
+			event.code === 'NumpadAdd';
+		const zoomOut =
+			event.key === '-' ||
+			event.code === 'Minus' ||
+			event.code === 'NumpadSubtract';
+		if (!zoomIn && !zoomOut) return;
+
+		zoomMap(zoomIn ? 1 : -1);
+		event.preventDefault();
+	}
+
 	function createMarkerSvg(style) {
 		const icons = {
 			cross: '<path d="M22 10h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="currentColor"/>',
@@ -260,6 +295,20 @@
 	onMount(() => {
 		let map;
 		let disposed = false;
+
+		function handleMapWheel(event) {
+			if (!event.ctrlKey || !event.deltaY || !activeMap || !mapReady) return;
+
+			event.preventDefault();
+			const bounds = mapElement.getBoundingClientRect();
+			const around = activeMap.unproject([
+				event.clientX - bounds.left,
+				event.clientY - bounds.top
+			]);
+			zoomMap(event.deltaY < 0 ? 1 : -1, around);
+		}
+
+		mapElement.addEventListener('wheel', handleMapWheel, { passive: false });
 
 		async function loadPublicPins() {
 			if (pins !== null) return;
@@ -447,6 +496,7 @@
 
 		return () => {
 			disposed = true;
+			mapElement?.removeEventListener('wheel', handleMapWheel);
 			mapReady = false;
 			activeMap = undefined;
 			activeMaplibre = undefined;
@@ -454,6 +504,8 @@
 		};
 	});
 </script>
+
+<svelte:window onkeydown={handleMapZoomShortcut} />
 
 <div
 	bind:this={mapElement}
@@ -492,6 +544,12 @@
 			Pin tersimpan belum dapat dimuat: {pinLoadError}
 		</p>
 	{/if}
+	<p
+		class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-white/90 px-2.5 py-1.5 text-xs text-stone-700 shadow-sm"
+		aria-label="Kontrol zoom peta: tahan Ctrl sambil menggulir, atau tekan Ctrl sama dengan untuk memperbesar dan Ctrl tanda minus untuk memperkecil."
+	>
+		Zoom: Ctrl + scroll · Ctrl + = / Ctrl + -
+	</p>
 </div>
 
 <style>

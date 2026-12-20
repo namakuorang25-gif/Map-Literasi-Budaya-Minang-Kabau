@@ -266,7 +266,7 @@
 <svelte:window onkeydown={handleEditorShortcut} />
 
 <div
-	class="peta-map-page grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6"
+	class="peta-map-page grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[clamp(24rem,36vw,40rem)_minmax(0,1fr)] lg:gap-6"
 >
 	<aside
 		class="order-2 flex min-h-0 min-w-0 flex-col overflow-hidden lg:order-1"
@@ -277,12 +277,12 @@
 		>
 			<a
 				href={resolve('/kuis')}
-				class="flex shrink-0 items-center gap-3 border-b border-amber-100 px-3 py-2.5 font-brand text-lg font-extrabold tracking-tight text-[#360703] sm:text-xl"
+				class="flex shrink-0 items-center gap-3 border-b border-amber-100 px-3 py-2.5 font-brand text-lg font-extrabold tracking-tight text-[#360703] sm:text-xl lg:gap-4 lg:px-5 lg:py-3.5 lg:text-2xl"
 			>
 				<img
 					src="/logo/ikon-peta-minangkabau-transparent.png"
 					alt=""
-					class="h-10 w-10 shrink-0 object-contain"
+					class="h-10 w-10 shrink-0 object-contain lg:h-16 lg:w-16"
 				/>
 				<span>Literasi Minang</span>
 			</a>

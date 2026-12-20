@@ -1,0 +1,12 @@
+FROM mariadb:11.4
+
+COPY src/database/database_sumbar/00_schema.sql /docker-entrypoint-initdb.d/00_schema.sql
+COPY src/database/database_sumbar/01_referensi.sql /docker-entrypoint-initdb.d/01_referensi.sql
+COPY src/database/database_sumbar/padang_panjang.sql /docker-entrypoint-initdb.d/02_padang_panjang.sql
+COPY src/database/database_sumbar/bukittinggi.sql /docker-entrypoint-initdb.d/03_bukittinggi.sql
+COPY src/database/database_sumbar/solok.sql /docker-entrypoint-initdb.d/04_solok.sql
+COPY src/database/database_sumbar/pariaman.sql /docker-entrypoint-initdb.d/05_pariaman.sql
+COPY src/database/database_sumbar/payakumbuh.sql /docker-entrypoint-initdb.d/06_payakumbuh.sql
+COPY src/database/database_sumbar/sawahlunto.sql /docker-entrypoint-initdb.d/07_sawahlunto.sql
+COPY src/database/database_sumbar/padang.sql /docker-entrypoint-initdb.d/08_padang.sql
+COPY src/database/schema/001_map_pins.sql /docker-entrypoint-initdb.d/99_map_pins.sql

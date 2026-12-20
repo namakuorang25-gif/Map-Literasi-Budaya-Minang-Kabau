@@ -1,7 +1,10 @@
 
 services:
   mariadb:
-    image: mariadb:11.4
+    build:
+      context: .
+      dockerfile: Dockerfile.mariadb
+    image: literasi-mariadb:11.4
     container_name: literasi-mariadb
     restart: unless-stopped
     environment:
@@ -13,16 +16,6 @@ services:
       - "127.0.0.1:${DB_PORT:-3307}:3306"
     volumes:
       - literasi_mariadb_data:/var/lib/mysql
-      - ./src/database/database_sumbar/00_schema.sql:/docker-entrypoint-initdb.d/00_schema.sql:ro
-      - ./src/database/database_sumbar/01_referensi.sql:/docker-entrypoint-initdb.d/01_referensi.sql:ro
-      - ./src/database/database_sumbar/padang_panjang.sql:/docker-entrypoint-initdb.d/02_padang_panjang.sql:ro
-      - ./src/database/database_sumbar/bukittinggi.sql:/docker-entrypoint-initdb.d/03_bukittinggi.sql:ro
-      - ./src/database/database_sumbar/solok.sql:/docker-entrypoint-initdb.d/04_solok.sql:ro
-      - ./src/database/database_sumbar/pariaman.sql:/docker-entrypoint-initdb.d/05_pariaman.sql:ro
-      - ./src/database/database_sumbar/payakumbuh.sql:/docker-entrypoint-initdb.d/06_payakumbuh.sql:ro
-      - ./src/database/database_sumbar/sawahlunto.sql:/docker-entrypoint-initdb.d/07_sawahlunto.sql:ro
-      - ./src/database/database_sumbar/padang.sql:/docker-entrypoint-initdb.d/08_padang.sql:ro
-      - ./src/database/schema/001_map_pins.sql:/docker-entrypoint-initdb.d/99_map_pins.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
