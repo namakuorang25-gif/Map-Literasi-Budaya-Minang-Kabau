@@ -3,65 +3,123 @@ import { getMysqlPool } from '../mysql.server.js';
 import { getMapPinTypeLabel } from '../../shared/mapPinTypes.js';
 
 function mapPinRow(row) {
-	return {
-		id: row.id,
-		name: row.name,
-		regionSlug: row.region_slug,
-		markerType: row.marker_type,
-		categoryName: getMapPinTypeLabel(row.marker_type),
-		latitude: row.latitude,
-		longitude: row.longitude,
-		createdAt: row.created_at,
-		updatedAt: row.updated_at,
-		editorManaged: true
-	};
+    return {
+        id: row.id,
+        name: row.name,
+        regionSlug: row.region_slug,
+        markerType: row.marker_type,
+        categoryName: getMapPinTypeLabel(row.marker_type),
+        latitude: row.latitude,
+        longitude: row.longitude,
+        description: row.description ?? '',
+        history: row.history ?? '',
+        additionalInfo: row.additional_info ?? '',
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        editorManaged: true
+    };
 }
 
 async function findPinById(id) {
-	const [rows] = await getMysqlPool().execute(
-		`SELECT id, name, region_slug, marker_type, latitude, longitude, created_at, updated_at
-		 FROM map_pins
-		 WHERE id = ?`,
-		[id]
-	);
-	return rows[0] ? mapPinRow(rows[0]) : null;
+    const [rows] = await getMysqlPool().execute(
+        `SELECT *
+         FROM map_pins
+         WHERE id = ?`,
+        [id]
+    );
+
+    return rows[0] ? mapPinRow(rows[0]) : null;
 }
 
 export const mapPinsRepo = {
-	async findAll() {
-		const [rows] = await getMysqlPool().execute(
-			`SELECT id, name, region_slug, marker_type, latitude, longitude, created_at, updated_at
-			 FROM map_pins
-			 ORDER BY name, id`
-		);
-		return rows.map(mapPinRow);
-	},
+    async findAll() {
+        const [rows] = await getMysqlPool().execute(
+            `SELECT *
+             FROM map_pins
+             ORDER BY name, id`
+        );
 
-	async create({ name, regionSlug, markerType, latitude, longitude }) {
-		const id = randomUUID();
-		await getMysqlPool().execute(
-			`INSERT INTO map_pins (id, name, region_slug, marker_type, latitude, longitude)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			[id, name, regionSlug, markerType, latitude, longitude]
-		);
-		return findPinById(id);
-	},
+        return rows.map(mapPinRow);
+    },
 
-	async update(id, { name, regionSlug, markerType, latitude, longitude }) {
-		await getMysqlPool().execute(
-			`UPDATE map_pins
-			 SET name = ?, region_slug = ?, marker_type = ?, latitude = ?, longitude = ?, updated_at = CURRENT_TIMESTAMP(3)
-			 WHERE id = ?`,
-			[name, regionSlug, markerType, latitude, longitude, id]
-		);
-		return findPinById(id);
-	},
+    async create({
+        name,
+        regionSlug,
+        markerType,
+        latitude,
+        longitude,
+        description,
+        history,
+        additionalInfo
+    }) {
+        const id = randomUUID();
 
-	async delete(id) {
-		const [result] = await getMysqlPool().execute(
-			'DELETE FROM map_pins WHERE id = ?',
-			[id]
-		);
-		return result.affectedRows > 0;
-	}
+        await getMysqlPool().execute(
+            `INSERT INTO map_pins (
+                id, name, region_slug, marker_type,
+                latitude, longitude,
+                description, history, additional_info
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                id,
+                name,
+                regionSlug,
+                markerType,
+                latitude,
+                longitude,
+                description,
+                history,
+                additionalInfo
+            ]
+        );
+
+        return findPinById(id);
+    },
+
+    async update(id, {
+        name,
+        regionSlug,
+        markerType,
+        latitude,
+        longitude,
+        description,
+        history,
+        additionalInfo
+    }) {
+        await getMysqlPool().execute(
+            `UPDATE map_pins
+             SET name = ?,
+                 region_slug = ?,
+                 marker_type = ?,
+                 latitude = ?,
+                 longitude = ?,
+                 description = ?,
+                 history = ?,
+                 additional_info = ?,
+                 updated_at = CURRENT_TIMESTAMP(3)
+             WHERE id = ?`,
+            [
+                name,
+                regionSlug,
+                markerType,
+                latitude,
+                longitude,
+                description,
+                history,
+                additionalInfo,
+                id
+            ]
+        );
+
+        return findPinById(id);
+    },
+
+    async delete(id) {
+        const [result] = await getMysqlPool().execute(
+            'DELETE FROM map_pins WHERE id = ?',
+            [id]
+        );
+
+        return result.affectedRows > 0;
+    }
 };

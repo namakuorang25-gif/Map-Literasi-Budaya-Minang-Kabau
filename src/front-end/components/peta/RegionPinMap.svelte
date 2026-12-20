@@ -16,10 +16,13 @@
 	let passwordInput = $state('');
 	let adminToken = $state('');
 	let pinDraft = $state({
-		name: '',
-		markerType: 'wisata',
-		latitude: null,
-		longitude: null
+    name: '',
+    markerType: 'wisata',
+    latitude: null,
+    longitude: null,
+    description: '',
+    history: '',
+    additionalInfo: ''
 	});
 	let selectedPin = $state(null);
 	let isPlacingPin = $state(false);
@@ -101,18 +104,24 @@
 	}
 
 	function startPinPlacement() {
-		selectedPin = null;
-		confirmDelete = false;
-		pinError = '';
-		pinMessage = `Klik lokasi di dalam ${region.name} untuk menaruh pin.`;
-		pinDraft = {
-			name: '',
-			markerType: 'wisata',
-			latitude: null,
-			longitude: null
-		};
-		isPlacingPin = true;
+    selectedPin = null;
+    confirmDelete = false;
+    pinError = '';
+    pinMessage = `Klik lokasi di dalam ${region.name} untuk menaruh pin.`;
+
+    pinDraft = {
+        name: '',
+        markerType: 'wisata',
+        latitude: null,
+        longitude: null,
+        description: '',
+        history: '',
+        additionalInfo: ''
+    };
+
+    isPlacingPin = true;
 	}
+
 
 	function handleMapPointSelect(point) {
 		if (!adminToken || !isPlacingPin) return;
@@ -128,7 +137,7 @@
 			longitude: point.longitude
 		};
 		isPlacingPin = false;
-		pinMessage = 'Lokasi dipilih. Lengkapi nama dan kategori, lalu simpan.';
+		pinMessage = 'Lokasi dipilih. Lengkapi nama, kategori, deskripsi, sejarah, dan informasi tambahan, lalu simpan.';
 	}
 
 	async function saveNewPin(event) {
@@ -143,10 +152,13 @@
 			});
 			pins = [...pins, result.pin];
 			pinDraft = {
-				name: '',
-				markerType: 'wisata',
-				latitude: null,
-				longitude: null
+   			name: '',
+    		markerType: 'wisata',
+    		latitude: null,
+    		longitude: null,
+    		description: '',
+    		history: '',
+    		additionalInfo: ''
 			};
 			pinMessage = 'Pin berhasil disimpan dan tampil untuk semua pengunjung.';
 		} catch (error) {
@@ -401,6 +413,42 @@
 										{/each}
 									</select>
 								</label>
+
+
+<label class="block text-sm font-medium text-stone-700">
+    Deskripsi tempat
+    <textarea
+        bind:value={pinDraft.description}
+        rows="3"
+        maxlength="10000"
+        placeholder="Deskripsi umum tempat..."
+        class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+    ></textarea>
+</label>
+
+<label class="block text-sm font-medium text-stone-700">
+    Sejarah atau asal-usul
+    <textarea
+        bind:value={pinDraft.history}
+        rows="3"
+        maxlength="10000"
+        placeholder="Sejarah atau asal-usul tempat..."
+        class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+    ></textarea>
+</label>
+
+<label class="block text-sm font-medium text-stone-700">
+    Informasi tambahan
+    <textarea
+        bind:value={pinDraft.additionalInfo}
+        rows="3"
+        maxlength="10000"
+        placeholder="Keunikan dan informasi tambahan..."
+        class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+    ></textarea>
+</label>
+
+
 								<p class="text-xs text-stone-500">
 									Daerah: {region.name}<br />
 									Koordinat: {pinDraft.latitude.toFixed(5)}, {pinDraft.longitude.toFixed(5)}
@@ -419,11 +467,14 @@
 										onclick={() => {
 											isPlacingPin = false;
 											pinDraft = {
-												name: '',
-												markerType: 'wisata',
-												latitude: null,
-												longitude: null
-											};
+    										name: '',
+   											markerType: 'wisata',
+    										latitude: null,
+    										longitude: null,
+    										description: '',
+    										history: '',
+    										additionalInfo: ''
+										};
 										}}
 									>
 										Batal
